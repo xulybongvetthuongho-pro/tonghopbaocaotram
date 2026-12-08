@@ -1,0 +1,2769 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hệ thống Nộp & Tổng hợp Báo cáo Công tác (BCT-2, BCT-3 & TV1) - Đài KTTV Thanh Hóa</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f1f5f9;
+      color: #1e293b;
+    }
+    .tab-active-white {
+      background-color: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+    .tab-inactive-dark {
+      background-color: rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+    }
+    .tab-inactive-dark:hover {
+      background-color: rgba(255, 255, 255, 0.2);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP DARK NAVY BANNER -->
+  <header class="bg-gradient-to-r from-[#0b192c] via-[#102542] to-[#0d1f38] text-white shadow-lg border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5">
+      <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="flex items-center gap-2 text-[11px] sm:text-xs font-bold tracking-wider uppercase text-sky-300">
+            <svg class="w-4 h-4 text-sky-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
+            </svg>
+            <span>ĐÀI KHÍ TƯỢNG THỦY VĂN BẮC BỘ • ĐÀI KHÍ TƯỢNG THỦY VĂN TỈNH THANH HÓA</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white leading-snug">
+            Hệ thống Nộp &amp; Tổng hợp Báo cáo Công tác (BCT-2, BCT-3 Quý &amp; TV1)
+          </h1>
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-1 text-xs text-slate-300">
+            <span class="inline-flex items-center gap-1.5 bg-slate-800/90 border border-slate-700 px-2.5 py-1 rounded-full text-emerald-300 font-medium">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              Hỗ trợ .docx &amp; .doc • Báo cáo Tháng &amp; Quý
+            </span>
+            <span>Mạng lưới: <strong class="text-white">8 Trạm Khí tượng (BCT-2, BCT-3)</strong> &amp; <strong class="text-white">16 Trạm Thủy văn (TV1)</strong></span>
+            <span id="storageStatsBadge" class="text-sky-300 font-medium"></span>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end gap-2.5 shrink-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <div id="authStatusPill" class="inline-flex items-center gap-2 bg-slate-800/95 border border-slate-600 rounded-lg px-3 py-1.5 text-xs">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span class="text-slate-300">Chế độ: <strong class="text-amber-300">Chỉ xem (Chưa đăng nhập)</strong></span>
+            </div>
+            <button id="btnOpenLogin" type="button" class="inline-flex items-center gap-1.5 bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs px-3.5 py-1.5 rounded-lg shadow transition cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+              </svg>
+              <span>Đăng nhập</span>
+            </button>
+            <button id="btnManagePasswords" type="button" class="hidden inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs px-3 py-1.5 rounded-lg shadow transition cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+              </svg>
+              <span>Cấp/Đổi MK Trạm</span>
+            </button>
+            <button id="btnLogout" type="button" class="hidden inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs px-3 py-1.5 rounded-lg shadow transition cursor-pointer">
+              <span>Đăng xuất</span>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex items-center gap-1.5 bg-slate-800/90 border border-slate-700 rounded-lg px-3 py-1.5 text-xs">
+              <span class="text-slate-400">Kỳ báo cáo:</span>
+              <select id="periodSelector" class="bg-transparent text-white font-bold focus:outline-none cursor-pointer">
+                <optgroup label="Báo cáo Tháng (BCT-2 &amp; TV1)" class="bg-slate-900 text-sky-300">
+                  <option value="12/2026" class="bg-slate-900 text-white">Tháng 12/2026 (Hiện tại)</option>
+                  <option value="11/2026" class="bg-slate-900 text-white">Tháng 11/2026</option>
+                  <option value="01/2027" class="bg-slate-900 text-white">Tháng 01/2027</option>
+                </optgroup>
+                <optgroup label="Báo cáo Quý Khí tượng (BCT-3)" class="bg-slate-900 text-teal-300">
+                  <option value="Quý IV/2026" class="bg-slate-900 text-white">Quý IV/2026</option>
+                  <option value="Quý III/2026" class="bg-slate-900 text-white">Quý III/2026 (Có mẫu Hồi Xuân)</option>
+                  <option value="Quý I/2027" class="bg-slate-900 text-white">Quý I/2027</option>
+                </optgroup>
+              </select>
+            </div>
+
+            <div id="adminToolbarControls" class="hidden flex items-center gap-2">
+              <button id="btnSimulate" type="button" class="inline-flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg shadow transition cursor-pointer">
+                <span>Mô phỏng nộp</span>
+              </button>
+              <button id="btnResetDemo" type="button" class="inline-flex items-center gap-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium px-2.5 py-1.5 rounded-lg transition cursor-pointer">
+                <span>Nạp mẫu</span>
+              </button>
+              <button id="btnClearDemo" type="button" class="inline-flex items-center gap-1 bg-slate-800 hover:bg-rose-950/80 border border-slate-700 text-slate-200 hover:text-rose-200 text-xs font-medium px-2.5 py-1.5 rounded-lg transition cursor-pointer">
+                <span>Xóa</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5 mt-5 pt-4 border-t border-slate-800/80">
+        <button id="tabPortal" type="button" class="tab-inactive-dark inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+          </svg>
+          <span>Cổng Trạm Nộp Báo Cáo (24 Trạm)</span>
+          <span id="badgeSubmittedCount" class="bg-slate-700 text-sky-200 text-xs font-bold px-2 py-0.5 rounded-full">6/24 đã nộp</span>
+        </button>
+
+        <button id="tabDashboard" type="button" class="tab-active-white inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer">
+          <svg class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+          </svg>
+          <span>Tổng Hợp &amp; Radar Biến Động (Quản Lý)</span>
+          <span id="badgeAlertCount" class="bg-rose-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">4 cần chú ý</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="guestNoticeBar" class="bg-amber-50 border-b border-amber-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950">
+      <div class="flex items-center gap-2">
+        <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+        </svg>
+        <span>
+          <strong>Đang ở chế độ CHỈ XEM:</strong> Bạn có thể xem tiến độ và bảng tổng hợp (Tháng BCT-2, Quý BCT-3, Thủy văn TV1). Để <strong>nộp báo cáo hoặc chỉnh sửa</strong>, vui lòng bấm <strong>Đăng nhập</strong>.
+        </span>
+      </div>
+      <button type="button" onclick="openLoginModal()" class="underline font-extrabold text-amber-900 hover:text-amber-700 cursor-pointer">
+        Mở khóa đăng nhập ngay →
+      </button>
+    </div>
+  </div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- VIEW 1: CỔNG TRẠM NỘP BÁO CÁO -->
+    <div id="viewPortal" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5 relative">
+          <div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 pb-4">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">Nộp Báo Cáo Tháng / Quý &amp; Tự Động Giảm Dung Lượng</h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                Hỗ trợ kéo thả cả file Word <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700 font-semibold">.docx</code> và <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700 font-semibold">.doc</code> cho mẫu <strong>BCT-2 (Tháng KT)</strong>, <strong>BCT-3 (Quý KT)</strong> và <strong>TV1 (Tháng TV)</strong>.
+              </p>
+            </div>
+            <span id="portalPermissionBadge" class="bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold px-2.5 py-1 rounded-full">
+              Khóa: Cần đăng nhập
+            </span>
+          </div>
+
+          <div id="portalLockedBox" class="rounded-2xl border-2 border-amber-200 bg-amber-50/70 p-6 text-center space-y-3">
+            <div class="mx-auto w-12 h-12 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+              </svg>
+            </div>
+            <h3 class="text-base font-extrabold text-slate-900">Khu vực nộp báo cáo đang khóa</h3>
+            <p class="text-xs text-slate-600 max-w-md mx-auto">
+              Trạm Khí tượng đăng nhập bằng tài khoản trạm mình có thể nộp cả <strong>BCT-2 (Tháng)</strong> và <strong>BCT-3 (Quý)</strong>. Trạm Thủy văn nộp mẫu <strong>TV1 (Tháng)</strong>.
+            </p>
+            <div>
+              <button type="button" onclick="openLoginModal()" class="px-5 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-extrabold shadow cursor-pointer">
+                Đăng nhập Trạm / Đài tỉnh để nộp báo cáo
+              </button>
+            </div>
+          </div>
+
+          <div id="portalActiveForm" class="hidden space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+              <div class="sm:col-span-5">
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">1. Mẫu báo cáo</label>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button type="button" id="btnTypeBCT2" class="py-2.5 px-2 rounded-xl border-2 border-sky-600 bg-sky-50 text-sky-900 text-xs font-extrabold transition cursor-pointer">
+                    KT BCT-2<br><span class="text-[10px] font-medium">(Tháng)</span>
+                  </button>
+                  <button type="button" id="btnTypeBCT3" class="py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-xs font-bold transition cursor-pointer">
+                    KT BCT-3<br><span class="text-[10px] font-medium">(Quý)</span>
+                  </button>
+                  <button type="button" id="btnTypeTV1" class="py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-xs font-bold transition cursor-pointer">
+                    TV1<br><span class="text-[10px] font-medium">(Tháng)</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="sm:col-span-4">
+                <label for="selectStation" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">2. Tên Trạm nộp</label>
+                <select id="selectStation" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500 disabled:bg-slate-100 disabled:text-slate-700"></select>
+              </div>
+
+              <div class="sm:col-span-3">
+                <label for="inputUploadPeriod" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">3. Kỳ báo cáo</label>
+                <input id="inputUploadPeriod" type="text" value="12/2026" placeholder="VD: 12/2026 hoặc Quý III/2026" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-3 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              </div>
+            </div>
+
+            <div id="dropzone" class="border-2 border-dashed border-sky-300 hover:border-sky-500 bg-sky-50/50 rounded-2xl p-6 text-center transition cursor-pointer">
+              <div class="mx-auto w-12 h-12 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center mb-3">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                </svg>
+              </div>
+              <p class="text-sm font-bold text-slate-800">Kéo thả file Word (.docx hoặc .doc) vào đây hoặc bấm để chọn tệp</p>
+              <p class="text-xs text-slate-500 mt-1">
+                BCT-3 cập nhật đủ cả .doc và .docx: Công trình, Thiết bị hoạt động, Thiết bị dự phòng &amp; Trạm tự động
+              </p>
+              <input id="fileInput" type="file" accept=".docx,.doc,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="hidden" />
+            </div>
+
+            <div id="uploadStatusBanner" class="hidden rounded-xl px-4 py-3 text-xs font-semibold"></div>
+
+            <div id="previewBox" class="hidden rounded-2xl border border-emerald-200 bg-emerald-50/40 p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-200/70 pb-3">
+                <div>
+                  <span id="prevBadgeType" class="inline-block bg-sky-800 text-white text-[11px] font-bold px-2 py-0.5 rounded mr-2">BCT-2</span>
+                  <span id="prevTitle" class="text-sm font-extrabold text-slate-900"></span>
+                </div>
+                <span id="prevCompressionBadge" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm"></span>
+              </div>
+
+              <div id="prevDetailsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-white p-3.5 rounded-xl border border-emerald-100"></div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <button id="btnDownloadSlimPreview" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer">
+                  <svg class="w-4 h-4 text-sky-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                  </svg>
+                  <span id="btnDownloadSlimLabel">Tải thử file đã nén</span>
+                </button>
+
+                <div class="flex items-center gap-2">
+                  <button id="btnCancelPreview" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200/60 cursor-pointer">Hủy</button>
+                  <button id="btnConfirmSubmit" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow cursor-pointer">
+                    Xác nhận gửi báo cáo lên Đài
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <h3 class="text-base font-extrabold text-slate-900">Tiến Độ Nộp Toàn Tỉnh</h3>
+            <p id="checklistSubtitle" class="text-xs text-slate-500 mt-0.5">Kỳ báo cáo: 12/2026</p>
+          </div>
+
+          <div id="checklistMetBlock">
+            <div class="flex items-center justify-between text-xs font-extrabold text-sky-900 uppercase mb-2">
+              <span id="checklistMetTitle">Khí tượng — BCT-2 (8 trạm)</span>
+              <span id="progMetLabel" class="text-sky-700">3/8</span>
+            </div>
+            <ul id="listMetProgress" class="space-y-1.5 text-xs"></ul>
+          </div>
+
+          <div id="checklistHydBlock" class="pt-2 border-t border-slate-100">
+            <div class="flex items-center justify-between text-xs font-extrabold text-indigo-900 uppercase mb-2">
+              <span>Thủy văn — TV1 (16 trạm)</span>
+              <span id="progHydLabel" class="text-indigo-700">3/16</span>
+            </div>
+            <ul id="listHydProgress" class="space-y-1.5 text-xs max-h-72 overflow-y-auto pr-1"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 2: TỔNG HỢP & RADAR BIẾN ĐỘNG -->
+    <div id="viewDashboard" class="space-y-6">
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span id="kpiMetTitle" class="text-[11px] font-bold uppercase tracking-wider text-slate-500">TIẾN ĐỘ KHÍ TƯỢNG (BCT-2)</span>
+            <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-500 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+              </svg>
+            </span>
+          </div>
+          <div class="flex items-end justify-between mt-4">
+            <div>
+              <span id="kpiMetDone" class="text-3xl font-extrabold text-slate-900">3</span>
+              <span class="text-sm font-medium text-slate-500"> / 8 trạm</span>
+            </div>
+            <span id="kpiMetPct" class="bg-sky-100 text-sky-800 text-xs font-extrabold px-2.5 py-1 rounded-lg">38%</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span id="kpiSecondTitle" class="text-[11px] font-bold uppercase tracking-wider text-slate-500">TIẾN ĐỘ THỦY VĂN (TV1)</span>
+            <span class="w-7 h-7 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
+              </svg>
+            </span>
+          </div>
+          <div class="flex items-end justify-between mt-4">
+            <div>
+              <span id="kpiHydDone" class="text-3xl font-extrabold text-slate-900">3</span>
+              <span id="kpiHydDenom" class="text-sm font-medium text-slate-500"> / 16 trạm</span>
+            </div>
+            <span id="kpiHydPct" class="bg-indigo-100 text-indigo-800 text-xs font-extrabold px-2.5 py-1 rounded-lg">19%</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">TRẠM CÓ ĐIỂM BẤT THƯỜNG</span>
+            <span class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </span>
+          </div>
+          <div class="flex items-end justify-between mt-4">
+            <div>
+              <span id="kpiAlertStations" class="text-3xl font-extrabold text-rose-600">4</span>
+              <span class="text-sm font-medium text-slate-500"> trạm cần xem</span>
+            </div>
+            <span class="bg-rose-50 text-rose-700 text-xs font-bold px-2.5 py-1 rounded-lg">Tự động lọc</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">THIẾT BỊ KÉM / HẾT HẠN KĐ</span>
+            <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+              </svg>
+            </span>
+          </div>
+          <div class="flex items-end justify-between mt-4">
+            <div>
+              <span id="kpiEquipIssues" class="text-3xl font-extrabold text-amber-600">3</span>
+              <span class="text-sm font-medium text-slate-500"> thiết bị</span>
+            </div>
+            <span class="bg-slate-100 text-slate-600 text-xs font-bold px-2.5 py-1 rounded-lg">Hoạt động &amp; Dự phòng</span>
+          </div>
+        </div>
+      </div>
+
+      <section class="rounded-2xl overflow-hidden border border-rose-900/30 shadow-md bg-white">
+        <div class="bg-gradient-to-r from-[#58111a] via-[#6b1520] to-[#4a0e16] text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-rose-500/20 border border-rose-400/30 flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-5 h-5 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.636 18.364a9 9 0 010-12.728m12.728 0a9 9 0 010 12.728m-9.9-2.829a5 5 0 010-7.07m7.072 0a5 5 0 010 7.07M13 12a1 1 0 11-2 0 1 1 0 012 0z"/>
+              </svg>
+            </div>
+            <div>
+              <h2 id="radarHeading" class="text-base sm:text-lg font-extrabold tracking-tight">
+                Radar Điểm Cần Chú Ý &amp; Biến Động Kỳ 12/2026
+              </h2>
+              <p class="text-xs text-rose-200 mt-0.5">
+                BCT-3 tập trung: Công trình nhà trạm, Thiết bị hoạt động, Thiết bị dự phòng &amp; Trạm tự động
+              </p>
+            </div>
+          </div>
+
+          <span id="radarBadgePill" class="bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-extrabold px-3.5 py-1.5 rounded-full">
+            4 trạm có lưu ý
+          </span>
+        </div>
+
+        <div id="radarCardsContainer" class="p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 bg-slate-50/70"></div>
+      </section>
+
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 sm:px-6 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 bg-slate-50/60">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="subTabBCT2" type="button" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-sky-800 text-white shadow-sm transition cursor-pointer">
+              Khí tượng BCT-2 (Tháng)
+            </button>
+            <button id="subTabBCT3" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+              Khí tượng BCT-3 (Quý)
+            </button>
+            <button id="subTabTV1" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+              Thủy văn TV1 (Tháng)
+            </button>
+            <button id="subTabEquip" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+              Thiết bị &amp; Kiểm định toàn tỉnh
+            </button>
+            <button id="subTabStaff" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+              Biên chế &amp; Nhân lực
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="searchBox" type="text" placeholder="Lọc công trình, thiết bị, trạm tự động..." class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs w-56 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            <button id="btnExportBCT2" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm cursor-pointer">
+              <span>CSV BCT-2</span>
+            </button>
+            <button id="btnExportBCT3" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-sm cursor-pointer">
+              <span>CSV BCT-3</span>
+            </button>
+            <button id="btnExportTV1" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold shadow-sm cursor-pointer">
+              <span>CSV TV1</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="tablePanelContent" class="overflow-x-auto"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- MODAL 1: ĐĂNG NHẬP -->
+  <div id="loginModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full overflow-hidden">
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold">Đăng Nhập Hệ Thống Báo Cáo</h3>
+          <p class="text-xs text-slate-300 mt-0.5">Chọn vai trò Đài tỉnh (Admin) hoặc Trạm quan trắc</p>
+        </div>
+        <button type="button" onclick="closeLoginModal()" class="text-slate-400 hover:text-white text-lg font-bold px-2 cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="loginRoleAdminBtn" onclick="selectLoginRole('admin')" class="py-2.5 px-3 rounded-xl border-2 border-sky-700 bg-sky-50 text-sky-900 text-xs font-extrabold cursor-pointer">
+            Đài tỉnh (Admin)
+          </button>
+          <button type="button" id="loginRoleStationBtn" onclick="selectLoginRole('station')" class="py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-bold cursor-pointer">
+            Trạm Khí tượng / TV
+          </button>
+        </div>
+
+        <div id="loginStationPickerWrap" class="hidden space-y-1.5">
+          <label for="loginStationSelect" class="block text-xs font-bold text-slate-700">Chọn đơn vị trạm</label>
+          <select id="loginStationSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold bg-white"></select>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="loginPasswordInput" class="block text-xs font-bold text-slate-700">Mật khẩu đăng nhập</label>
+          <input id="loginPasswordInput" type="password" placeholder="Nhập mật khẩu..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          <p id="loginHintText" class="text-[11px] text-slate-500">
+            Mật khẩu mặc định Admin Đài tỉnh: <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold text-slate-800">admin123</code>
+          </p>
+        </div>
+
+        <div id="loginErrorBox" class="hidden rounded-lg bg-rose-50 border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700"></div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeLoginModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer">Hủy</button>
+          <button type="button" onclick="submitLogin()" class="px-5 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-extrabold shadow cursor-pointer">
+            Đăng nhập mở khóa
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: QUẢN LÝ MẬT KHẨU -->
+  <div id="passwordModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="bg-indigo-950 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold">Quản Lý Mật Khẩu Đăng Nhập Đài Tỉnh &amp; 24 Trạm</h3>
+          <p class="text-xs text-indigo-200 mt-0.5">Admin có thể đổi mật khẩu của từng trạm hoặc mật khẩu quản trị Đài tỉnh</p>
+        </div>
+        <button type="button" onclick="closePasswordModal()" class="text-indigo-200 hover:text-white text-lg font-bold px-2 cursor-pointer">✕</button>
+      </div>
+
+      <div id="passwordListContainer" class="p-5 overflow-y-auto space-y-3 text-xs flex-1"></div>
+
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+        <button type="button" onclick="resetDefaultPasswords()" class="text-xs font-bold text-rose-600 hover:underline cursor-pointer">
+          Khôi phục mật khẩu mặc định
+        </button>
+        <button type="button" onclick="closePasswordModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold cursor-pointer">
+          Đóng
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const METEOROLOGY_STATIONS = [
+      "Trạm Khí tượng Sầm Sơn",
+      "Trạm Khí tượng Thanh Hóa",
+      "Trạm Khí tượng Nga Sơn",
+      "Trạm Khí tượng Tĩnh Gia",
+      "Trạm Khí tượng Yên Định",
+      "Trạm Khí tượng Hồi Xuân",
+      "Trạm Khí tượng Như Xuân",
+      "Trạm Khí tượng Bái Thượng"
+    ];
+
+    const HYDROLOGY_STATIONS = [
+      "Trạm Thủy văn Mường Lát",
+      "Trạm Thủy văn Hồi Xuân",
+      "Trạm Thủy văn Cẩm Thủy",
+      "Trạm Thủy văn Lý Nhân",
+      "Trạm Thủy văn Giàng",
+      "Trạm Thủy văn Lang Chánh",
+      "Trạm Thủy văn Cửa Đạt",
+      "Trạm Thủy văn Xuân Khánh",
+      "Trạm Thủy văn Quảng Châu",
+      "Trạm Thủy văn Lèn",
+      "Trạm Thủy văn Cụ Thôn",
+      "Trạm Thủy văn Chuối",
+      "Trạm Thủy văn Ngọc Trà",
+      "Trạm Thủy văn Thạch Quảng",
+      "Trạm Thủy văn Yên Định",
+      "Trạm Thủy văn Bái Thượng"
+    ];
+
+    const ALL_STATION_ACCOUNTS = [
+      ...METEOROLOGY_STATIONS.map((name, idx) => ({
+        key: `KT|${name}`,
+        domain: "KT",
+        name,
+        label: `[KT] ${name}`,
+        defaultPass: `kt${String(idx + 1).padStart(2, "0")}`
+      })),
+      ...HYDROLOGY_STATIONS.map((name, idx) => ({
+        key: `TV|${name}`,
+        domain: "TV",
+        name,
+        label: `[TV] ${name}`,
+        defaultPass: `tv${String(idx + 1).padStart(2, "0")}`
+      }))
+    ];
+
+    const STORAGE_KEY = "kttv_thanhhoa_html_v3_6";
+    const PASS_STORAGE_KEY = "kttv_thanhhoa_passwords_v1";
+    const SESSION_STORAGE_KEY = "kttv_thanhhoa_session_v1";
+
+    function loadPasswords() {
+      const defaults = { ADMIN: "admin123" };
+      for (const acc of ALL_STATION_ACCOUNTS) {
+        defaults[acc.key] = acc.defaultPass;
+      }
+      try {
+        const saved = JSON.parse(localStorage.getItem(PASS_STORAGE_KEY) || "null");
+        if (saved && typeof saved === "object") {
+          return { ...defaults, ...saved };
+        }
+      } catch (e) {}
+      return defaults;
+    }
+
+    let passwordsMap = loadPasswords();
+    function savePasswords() {
+      try {
+        localStorage.setItem(PASS_STORAGE_KEY, JSON.stringify(passwordsMap));
+      } catch (e) {}
+    }
+
+    let currentUser = null;
+    try {
+      const savedSess = JSON.parse(sessionStorage.getItem(SESSION_STORAGE_KEY) || "null");
+      if (savedSess && savedSess.role) currentUser = savedSess;
+    } catch (e) {}
+
+    function saveSession() {
+      try {
+        if (currentUser) sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(currentUser));
+        else sessionStorage.removeItem(SESSION_STORAGE_KEY);
+      } catch (e) {}
+    }
+
+    const INITIAL_RECORDS = [
+      {
+        id: "bct3-hoixuan-q3-2026",
+        reportType: "BCT-3",
+        stationName: "Trạm Khí tượng Hồi Xuân",
+        period: "Quý III/2026",
+        reportDate: "01/10/2026",
+        fileExt: ".doc",
+        stationAddress: "Khu 3, thị trấn Hồi Xuân - huyện Quan Hóa - tỉnh Thanh Hóa (105°06'Đ, 20°22'B)",
+        staffTarget: 4,
+        staffActual: 4,
+        staffList: [
+          { tt: "1", name: "Nguyễn Xuân Cảnh", role: "Trưởng trạm", level: "Trung Cấp" },
+          { tt: "2", name: "Trịnh Thị Chang", role: "Quan trắc viên", level: "Đại Học" },
+          { tt: "3", name: "Lê Ngọc Hiếu", role: "Quan trắc viên", level: "Cao đẳng" },
+          { tt: "4", name: "Nguyễn Hữu Vinh", role: "Quan trắc viên", level: "Đại Học" }
+        ],
+        facilitySummary:
+          "Đất 4783,2 m²; Vườn QT 16x20m (Tốt); Hàng rào sắt sơn trắng; Đường đi lát gạch 30cm; Mặt vườn bằng phẳng; Đường lên vườn bê tông (Tốt); Lều 02 cái 4 mái (xuống cấp); Nhà làm việc 100m² cấp IV (Tốt); Nhà công vụ 100m² cấp IV (xuống cấp); Hàng rào/tường bao (Tốt); Mốc IV(HX-LB)03 (Tốt); Cột gió kiểu tháp (Tốt).",
+        facilityIssues: "Lều gồm 02 cái kiểu 4 mái: xuống cấp; Nhà công vụ 100m² cấp IV: xuống cấp.",
+        hasFacilityIssue: true,
+        autoStationSummary:
+          "Gió siêu âm Lufft (013.1116.0905.029 - Tốt); Nhiệt OTT (410184 - Tốt); Ẩm OTT (164905000079 - Tốt); Mưa chao lật Adcon (831569.0020 - Tốt); Áp Sutron (1611041 - Tốt); Nắng (160991 - Tốt); Bức xạ (164365 - Tốt).",
+        autoStationIssues: "",
+        hasAutoStationIssue: false,
+        commsAndCorridor: "Hành lang an toàn kỹ thuật: Không vi phạm; Tầm nhìn ngang: ước lượng.",
+        hasCorridorIssue: false,
+        equipmentList: [
+          { name: "Nhiệt ký", model: "Fischer525s", serial: "428", country: "Đức", expiry: "31/05/2027", quality: "Tốt", statusGroup: "Đang hoạt động" },
+          { name: "Ẩm ký", model: "Fischer325", serial: "378", country: "Đức", expiry: "31/07/2027", quality: "Tốt", statusGroup: "Đang hoạt động" },
+          { name: "Khí áp kế", model: "Kew", serial: "940132", country: "TQ", expiry: "6/2026", quality: "Tốt", statusGroup: "Đang hoạt động" },
+          { name: "Khí áp ký", model: "Fischer225", serial: "243", country: "Đức", expiry: "31/03/2027", quality: "Tốt", statusGroup: "Đang hoạt động" },
+          { name: "Nhiệt kế khô (Bộ ẩm biểu)", model: "WQG-11", serial: "4-0653", country: "Trung Quốc", expiry: "31/12/2026", quality: "Tốt", statusGroup: "Đang hoạt động" },
+          { name: "Nhiệt kế ướt (Bộ ẩm biểu)", model: "WQG-11", serial: "3-2557", country: "Trung Quốc", expiry: "31/12/2026", quality: "Tốt", statusGroup: "Đang hoạt động" },
+          { name: "Nhiệt kế tối cao", model: "WQG-13", serial: "81", country: "Trung Quốc", expiry: "31/12/2026", quality: "Tốt", statusGroup: "Đang hoạt động" },
+          { name: "Nhiệt kế tối thấp", model: "WQY-18", serial: "243", country: "Trung Quốc", expiry: "31/12/2026", quality: "Tốt", statusGroup: "Đang hoạt động" },
+          { name: "Nhật quang ký", model: "Cambell", serial: "7812820004", country: "Italya", expiry: "12/2027", quality: "Tốt", statusGroup: "Đang hoạt động" },
+          { name: "Vũ lượng kế", model: "—", serial: "Không số", country: "Việt Nam", expiry: "—", quality: "Tốt", statusGroup: "Đang hoạt động" },
+          { name: "Vũ lượng ký (Đầu đo / Hiển thị)", model: "SL-3", serial: "201012236 / 201011023", country: "Trung Quốc", expiry: "12/2027", quality: "Tốt", statusGroup: "Đang hoạt động" },
+          { name: "Ống đo mưa", model: "Ống đo 2cm³", serial: "Không số", country: "Việt Nam", expiry: "—", quality: "Tốt", statusGroup: "Đang hoạt động" },
+          { name: "Máy gió tự báo EL (Đầu đo / Hiển thị)", model: "EL (Gáo quay)", serial: "201303030", country: "Trung Quốc", expiry: "30/09/2027", quality: "Tốt", statusGroup: "Đang hoạt động" },
+          { name: "Piche", model: "Piche", serial: "Không số", country: "Việt Nam", expiry: "—", quality: "Tốt", statusGroup: "Đang hoạt động" },
+          { name: "Nhiệt kế mặt đất thường", model: "WQG-15", serial: "516659", country: "Trung Quốc", expiry: "31/12/2026", quality: "Tốt", statusGroup: "Đang hoạt động" },
+          { name: "Nhiệt kế mặt đất tối cao", model: "TM1", serial: "843", country: "Trung Quốc", expiry: "31/05/2027", quality: "Tốt", statusGroup: "Đang hoạt động" },
+          { name: "Nhiệt kế mặt đất tối thấp", model: "WQY-18", serial: "429", country: "Trung Quốc", expiry: "31/05/2027", quality: "Tốt", statusGroup: "Đang hoạt động" },
+          { name: "Trạm KT tự động - Đầu đo gió", model: "Siêu âm", serial: "013.1116.0905.029", country: "Lufft - Đức", expiry: "—", quality: "Tốt", statusGroup: "Trạm tự động" },
+          { name: "Trạm KT tự động - Đầu đo nhiệt", model: "Điện dung", serial: "410184", country: "OTT - Đức", expiry: "—", quality: "Tốt", statusGroup: "Trạm tự động" },
+          { name: "Trạm KT tự động - Đầu đo ẩm", model: "Điện dung", serial: "164905000079", country: "OTT - Đức", expiry: "—", quality: "Tốt", statusGroup: "Trạm tự động" },
+          { name: "Trạm KT tự động - Đầu đo mưa", model: "Chao lật", serial: "831569.0020", country: "Adcon - Áo", expiry: "—", quality: "Tốt", statusGroup: "Trạm tự động" },
+          { name: "Trạm KT tự động - Đầu đo áp", model: "Kiểu áp trở", serial: "1611041", country: "Sutron - Mỹ", expiry: "—", quality: "Tốt", statusGroup: "Trạm tự động" },
+          { name: "Trạm KT tự động - Đầu đo nắng", model: "Quang phổ", serial: "160991", country: "Hà Lan", expiry: "—", quality: "Tốt", statusGroup: "Trạm tự động" },
+          { name: "Trạm KT tự động - Đầu đo bức xạ", model: "Quang phổ", serial: "164365", country: "Hà Lan", expiry: "—", quality: "Tốt", statusGroup: "Trạm tự động" },
+          { name: "Nhiệt kế khô dự phòng 1", model: "WQG 11", serial: "106037", country: "Trung Quốc", expiry: "31/07/2027", quality: "Tốt", statusGroup: "Dự phòng" },
+          { name: "Nhiệt kế khô dự phòng 2", model: "WQG 11", serial: "125077", country: "Trung Quốc", expiry: "31/07/2027", quality: "Tốt", statusGroup: "Dự phòng" },
+          { name: "Vũ lượng kế dự phòng", model: "Thùng", serial: "Không số", country: "Việt Nam", expiry: "—", quality: "Tốt", statusGroup: "Dự phòng" },
+          { name: "Vũ lượng ký dự phòng", model: "Xyphông", serial: "832", country: "Nga", expiry: "05/2025", quality: "Tốt", statusGroup: "Dự phòng" },
+          { name: "Ống đo mưa dự phòng", model: "2cm³", serial: "Không số", country: "Việt Nam", expiry: "—", quality: "Tốt", statusGroup: "Dự phòng" },
+          { name: "Piche dự phòng", model: "Piche", serial: "Không số", country: "Việt Nam", expiry: "—", quality: "Tốt", statusGroup: "Dự phòng" },
+          { name: "Nhiệt kế mặt đất thường dự phòng", model: "WQG15", serial: "516659 / 53602", country: "Trung Quốc", expiry: "31/12/2026", quality: "Tốt", statusGroup: "Dự phòng" },
+          { name: "Nhiệt kế mặt đất tối cao dự phòng", model: "WQG 13", serial: "25", country: "Trung Quốc", expiry: "08/05/2028", quality: "Tốt", statusGroup: "Dự phòng" },
+          { name: "Nhiệt kế mặt đất tối thấp dự phòng", model: "WQG 18", serial: "69", country: "Trung Quốc", expiry: "08/05/2028", quality: "Tốt", statusGroup: "Dự phòng" }
+        ],
+        prosCons: "Quan trắc đo đạc đúng quy trình, quy phạm. Bảo dưỡng công trình đúng quy định. HSKT cập nhật đầy đủ.",
+        proposal: "Sửa chữa lều 4 mái và nhà công vụ xuống cấp",
+        hasProposal: true,
+        originalBytes: 158000,
+        slimBytes: 36500,
+        mediaCount: 2,
+        slimBase64: "",
+        slimFileName: "BCT-3_KT_HoiXuan_QuyIII_2026_gon.doc"
+      },
+      {
+        id: "bct2-samson-122026",
+        reportType: "BCT-2",
+        stationName: "Trạm Khí tượng Sầm Sơn",
+        period: "12/2026",
+        reportDate: "01/12/2026",
+        fileExt: ".docx",
+        staffTarget: 4,
+        staffActual: 4,
+        staffList: [
+          { tt: "1", name: "Trần Tiến Dũng", role: "Trưởng trạm", level: "Trung cấp" },
+          { tt: "2", name: "Lê Thị Tuyết", role: "Quan trắc viên", level: "Cử nhân" },
+          { tt: "3", name: "Lê Thị Mỹ Linh", role: "Quan trắc viên", level: "Cử nhân" },
+          { tt: "4", name: "Nguyễn Thị Huyền Trang", role: "Quan trắc viên", level: "Cử nhân" }
+        ],
+        observationStatus: "Quan trắc đầy đủ các yếu tố (SYNOP, TYPH, CLIM) và Hải văn ven bờ, trực ca 24/24. Sai phạm: Không.",
+        hasViolation: false,
+        autoSensorStatus: "Thiết bị đo mưa, gió, áp, nắng hoạt động tốt; Yếu tố đo nhiệt, ẩm không chính xác.",
+        hasAutoIssue: true,
+        commsAndCorridor: "Điện thoại bàn, di động, Internet tốt; Hành lang kỹ thuật không đảm bảo; Quan hệ địa phương tốt.",
+        hasCorridorIssue: true,
+        disasterNotes: "Không có",
+        hasDisaster: false,
+        prosCons: "Ưu điểm: Đoàn kết, hoàn thành tốt nhiệm vụ. Khuyết điểm: Tăng cường soát chéo ca hàng ngày.",
+        proposal: "Không",
+        hasProposal: false,
+        equipmentList: [
+          { name: "Nhiệt kế khô", model: "WQG-11", serial: "124768", expiry: "10/2027", quality: "Tốt", statusGroup: "Đang hoạt động" },
+          { name: "Nhiệt kế tối thấp", model: "WQY-18", serial: "323", expiry: "12/2026", quality: "Tốt", statusGroup: "Đang hoạt động" }
+        ],
+        originalBytes: 215000,
+        slimBytes: 34200,
+        mediaCount: 1,
+        slimBase64: "",
+        slimFileName: "BCT-2_12-2026_SamSon_gon.docx"
+      },
+      {
+        id: "bct2-thanhhoa-122026",
+        reportType: "BCT-2",
+        stationName: "Trạm Khí tượng Thanh Hóa",
+        period: "12/2026",
+        reportDate: "01/12/2026",
+        fileExt: ".docx",
+        staffTarget: 6,
+        staffActual: 6,
+        staffList: [
+          { tt: "1", name: "Nguyễn Văn Hùng", role: "Trưởng trạm", level: "Đại học" },
+          { tt: "2", name: "Phạm Thị Lan", role: "Quan trắc viên", level: "Đại học" }
+        ],
+        observationStatus: "Quan trắc đầy đủ ốp chính, điện báo đúng giờ quy định. Sai phạm: Không.",
+        hasViolation: false,
+        autoSensorStatus: "Các yếu tố đo tự động hoạt động ổn định, truyền số liệu tốt.",
+        hasAutoIssue: false,
+        commsAndCorridor: "Thông tin liên lạc thông suốt; Hành lang kỹ thuật đảm bảo.",
+        hasCorridorIssue: false,
+        disasterNotes: "Không có",
+        hasDisaster: false,
+        prosCons: "Ưu điểm: Duy trì tốt nề nếp trực ca. Khuyết điểm: Không.",
+        proposal: "Không",
+        hasProposal: false,
+        equipmentList: [],
+        originalBytes: 192000,
+        slimBytes: 31000,
+        mediaCount: 1,
+        slimBase64: "",
+        slimFileName: "BCT-2_12-2026_ThanhHoa_gon.docx"
+      },
+      {
+        id: "bct2-ngason-122026",
+        reportType: "BCT-2",
+        stationName: "Trạm Khí tượng Nga Sơn",
+        period: "12/2026",
+        reportDate: "02/12/2026",
+        fileExt: ".docx",
+        staffTarget: 4,
+        staffActual: 4,
+        staffList: [{ tt: "1", name: "Mai Văn Sơn", role: "Trưởng trạm", level: "Đại học" }],
+        observationStatus: "Thực hiện đầy đủ chế độ quan trắc và điện báo. Sai phạm: Không.",
+        hasViolation: false,
+        autoSensorStatus: "Đo tự động mưa, gió, nhiệt, ẩm hoạt động bình thường.",
+        hasAutoIssue: false,
+        commsAndCorridor: "Internet và điện thoại ổn định; Hành lang kỹ thuật đảm bảo.",
+        hasCorridorIssue: false,
+        disasterNotes: "Không có",
+        hasDisaster: false,
+        prosCons: "Ưu điểm: Hoàn thành tốt chỉ tiêu tháng. Khuyết điểm: Không.",
+        proposal: "Không",
+        hasProposal: false,
+        equipmentList: [],
+        originalBytes: 178000,
+        slimBytes: 29500,
+        mediaCount: 1,
+        slimBase64: "",
+        slimFileName: "BCT-2_12-2026_NgaSon_gon.docx"
+      },
+      {
+        id: "tv1-muonglat-122026",
+        reportType: "TV1",
+        stationName: "Trạm Thủy văn Mường Lát",
+        period: "12/2026",
+        reportDate: "02/12/2026",
+        fileExt: ".docx",
+        staffTarget: 4,
+        staffActual: 4,
+        staffList: [
+          { tt: "1", name: "Lê Xuân Tình", role: "Trưởng trạm", level: "Đại học" },
+          { tt: "2", name: "Hà Xuân Tiến", role: "Quan trắc viên", level: "Trung cấp" },
+          { tt: "3", name: "Lê Xuân Thanh", role: "Quan trắc viên", level: "Trung cấp" },
+          { tt: "4", name: "Lê Thị Hương", role: "Quan trắc viên", level: "Đại học" }
+        ],
+        waterLevelSummary: "HMax thực đo: 16548 cm (ngày 14); HMin thực đo: 16455 cm (ngày 25)",
+        dischargeSummary: "02 lần đo Q (phương pháp 5 điểm)",
+        rainfallSummary: "Tổng lượng mưa tháng: 7,6 mm | Số ngày mưa: 06",
+        waterTempSummary: "TnMax: 28,7°C | TnMin: 20,9°C",
+        interruptionNotes: "Không có yếu tố nào bị gián đoạn.",
+        hasInterruption: false,
+        qualityRating: "Tốt",
+        proposal: "Không",
+        hasProposal: false,
+        equipmentList: [
+          { name: "Máy vi tính", model: "Thánh Gióng", serial: "—", expiry: "—", quality: "Kém", statusGroup: "Đang hoạt động" },
+          { name: "Lưu tốc kế", model: "LS25-1A", serial: "130025", expiry: "06/2028", quality: "Tốt", statusGroup: "Đang hoạt động" }
+        ],
+        originalBytes: 3420000,
+        slimBytes: 46800,
+        mediaCount: 1,
+        slimBase64: "",
+        slimFileName: "TV1_12-2026_MuongLat_gon.docx"
+      },
+      {
+        id: "tv1-giang-122026",
+        reportType: "TV1",
+        stationName: "Trạm Thủy văn Giàng",
+        period: "12/2026",
+        reportDate: "02/12/2026",
+        fileExt: ".docx",
+        staffTarget: 5,
+        staffActual: 5,
+        staffList: [{ tt: "1", name: "Trịnh Văn Cường", role: "Trưởng trạm", level: "Đại học" }],
+        waterLevelSummary: "HMax thực đo: 245 cm (ngày 12); HMin thực đo: 42 cm (ngày 26)",
+        dischargeSummary: "04 lần đo Q (phương pháp 3 điểm)",
+        rainfallSummary: "Tổng lượng mưa tháng: 14,2 mm | Số ngày mưa: 05",
+        waterTempSummary: "TnMax: 27,4°C | TnMin: 21,2°C",
+        interruptionNotes: "Gián đoạn truyền tin tự động 02 giờ ngày 18/11 do mất điện lưới khu vực.",
+        hasInterruption: true,
+        qualityRating: "Tốt",
+        proposal: "Đề nghị kiểm tra gia cố chân cọc thủy chí số 4.",
+        hasProposal: true,
+        equipmentList: [
+          { name: "Máy tự ghi mực nước", model: "OTT Orpheus", serial: "442190", expiry: "12/2026", quality: "Tốt", statusGroup: "Đang hoạt động" }
+        ],
+        originalBytes: 2890000,
+        slimBytes: 41500,
+        mediaCount: 1,
+        slimBase64: "",
+        slimFileName: "TV1_12-2026_Giang_gon.docx"
+      },
+      {
+        id: "tv1-camthuy-122026",
+        reportType: "TV1",
+        stationName: "Trạm Thủy văn Cẩm Thủy",
+        period: "12/2026",
+        reportDate: "02/12/2026",
+        fileExt: ".doc",
+        staffTarget: 5,
+        staffActual: 4,
+        staffList: [{ tt: "1", name: "Bùi Thị Hạnh", role: "Trưởng trạm", level: "Đại học" }],
+        waterLevelSummary: "HMax thực đo: 1520 cm (ngày 15); HMin thực đo: 1412 cm (ngày 28)",
+        dischargeSummary: "03 lần đo Q (phương pháp 5 điểm)",
+        rainfallSummary: "Tổng lượng mưa tháng: 11,0 mm | Số ngày mưa: 04",
+        waterTempSummary: "TnMax: 27,8°C | TnMin: 20,5°C",
+        interruptionNotes: "Không có yếu tố nào bị gián đoạn.",
+        hasInterruption: false,
+        qualityRating: "Tốt",
+        proposal: "Không",
+        hasProposal: false,
+        equipmentList: [],
+        originalBytes: 1950000,
+        slimBytes: 38200,
+        mediaCount: 0,
+        slimBase64: "",
+        slimFileName: "TV1_12-2026_CamThuy_gon.doc"
+      }
+    ];
+
+    let records = [];
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      records = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(INITIAL_RECORDS));
+      if (!Array.isArray(records) || records.length === 0) {
+        records = JSON.parse(JSON.stringify(INITIAL_RECORDS));
+      }
+    } catch (e) {
+      records = JSON.parse(JSON.stringify(INITIAL_RECORDS));
+    }
+
+    let currentMainTab = "dashboard";
+    let currentSubTab = "BCT-2";
+    let selectedPeriod = "12/2026";
+    let uploadType = "BCT-2";
+    let pendingPreviewRecord = null;
+    let searchQuery = "";
+    let loginRoleChoice = "admin";
+
+    function saveToLocalStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      } catch (e) {}
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes <= 0) return "0 B";
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    function formatDateDDMMYYYY(d = new Date()) {
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const yyyy = d.getFullYear();
+      return `${dd}/${mm}/${yyyy}`;
+    }
+
+    function cleanText(str) {
+      return (str || "").replace(/\s+/g, " ").trim();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function isQuarterlyPeriod(periodStr) {
+      return /quý/i.test(periodStr || "");
+    }
+
+    function parsePeriodMonthValue(periodStr) {
+      if (!periodStr) return 2026 * 12 + 12;
+      const qMatch = periodStr.match(/Quý\s*(I{1,3}|IV|[1-4])\s*\/\s*(\d{4})/i);
+      if (qMatch) {
+        const map = { I: 3, "1": 3, II: 6, "2": 6, III: 9, "3": 9, IV: 12, "4": 12 };
+        const m = map[qMatch[1].toUpperCase()] || 12;
+        return parseInt(qMatch[2], 10) * 12 + m;
+      }
+      const m = periodStr.match(/(\d{1,2})\/(\d{4})/);
+      if (m) return parseInt(m[2], 10) * 12 + parseInt(m[1], 10);
+      return 2026 * 12 + 12;
+    }
+
+    function isExpiringSoon(expiryStr, currentPeriod) {
+      if (!expiryStr || expiryStr === "—") return false;
+      const matches = [...String(expiryStr).matchAll(/(\d{1,2})\/(\d{4})/g)];
+      if (matches.length === 0) return false;
+      const curVal = parsePeriodMonthValue(currentPeriod);
+      return matches.some((m) => {
+        const expVal = parseInt(m[2], 10) * 12 + parseInt(m[1], 10);
+        return expVal <= curVal + 1;
+      });
+    }
+
+    function classifyBct3Group(nameStr, modelStr, tableIdx) {
+      const combined = `${nameStr || ""} ${modelStr || ""}`.toLowerCase();
+      if (/tự động|đầu đo|cảm biến tự động|siêu âm|chao lật|điện dung|áp trở|quang phổ/.test(combined)) {
+        return "Trạm tự động";
+      }
+      if (/dự phòng/.test(combined) || tableIdx >= 2) {
+        return "Dự phòng";
+      }
+      return "Đang hoạt động";
+    }
+
+    function extractXmlText(xmlDoc) {
+      const paragraphs = [];
+      const pNodes = xmlDoc.getElementsByTagNameNS("*", "p");
+      for (let i = 0; i < pNodes.length; i++) {
+        const tNodes = pNodes[i].getElementsByTagNameNS("*", "t");
+        let line = "";
+        for (let j = 0; j < tNodes.length; j++) line += tNodes[j].textContent || "";
+        const c = cleanText(line);
+        if (c) paragraphs.push(c);
+      }
+
+      const tables = [];
+      const tblNodes = xmlDoc.getElementsByTagNameNS("*", "tbl");
+      for (let i = 0; i < tblNodes.length; i++) {
+        const rows = [];
+        const trNodes = tblNodes[i].getElementsByTagNameNS("*", "tr");
+        for (let r = 0; r < trNodes.length; r++) {
+          const tcNodes = trNodes[r].getElementsByTagNameNS("*", "tc");
+          const row = [];
+          for (let c = 0; c < tcNodes.length; c++) {
+            const tNodes = tcNodes[c].getElementsByTagNameNS("*", "t");
+            let cellText = "";
+            for (let t = 0; t < tNodes.length; t++) cellText += tNodes[t].textContent || "";
+            row.push(cleanText(cellText));
+          }
+          if (row.some((x) => x.length > 0)) rows.push(row);
+        }
+        if (rows.length > 0) tables.push(rows);
+      }
+      return { paragraphs, tables };
+    }
+
+    function extractLegacyDocParagraphs(arrayBuffer) {
+      const bytes = new Uint8Array(arrayBuffer);
+      const rawLines = [];
+
+      for (let offset = 0; offset <= 1; offset++) {
+        let cur = [];
+        for (let i = offset; i + 1 < bytes.length; i += 2) {
+          const code = bytes[i] | (bytes[i + 1] << 8);
+          const isValidChar =
+            (code >= 0x0020 && code <= 0x007e) ||
+            (code >= 0x00a0 && code <= 0x024f) ||
+            (code >= 0x1e00 && code <= 0x1eff) ||
+            code === 0x2013 || code === 0x2014 || code === 0x201c || code === 0x201d;
+
+          if (isValidChar) {
+            cur.push(String.fromCharCode(code));
+          } else if (code === 0x000d || code === 0x000a || code === 0x0007 || code === 0x0009) {
+            if (cur.length >= 2) {
+              const s = cleanText(cur.join(""));
+              if (s.length >= 2 && /[a-zA-ZÀ-ỹ0-9]/.test(s)) rawLines.push(s);
+            }
+            cur = [];
+          } else {
+            if (cur.length >= 4) {
+              const s = cleanText(cur.join(""));
+              if (s.length >= 4 && /[a-zA-ZÀ-ỹ0-9]/.test(s)) rawLines.push(s);
+            }
+            cur = [];
+          }
+        }
+      }
+
+      const win1252Decoder = new TextDecoder("windows-1252", { fatal: false });
+      const ansiWhole = win1252Decoder.decode(bytes);
+      const ansiPieces = ansiWhole.split(/[\x00-\x06\x08\x0b\x0c\x0e-\x1f\x7f]+/);
+      for (const piece of ansiPieces) {
+        const subLines = piece.split(/[\r\n\x07\t]+/);
+        for (const sub of subLines) {
+          const s = cleanText(sub);
+          if (s.length >= 2 && /[a-zA-ZÀ-ỹ0-9]/.test(s)) {
+            rawLines.push(s);
+          }
+        }
+      }
+
+      const noiseRe = /^(Microsoft Word|Normal\.dot|Times New Roman|Calibri|Arial|Tahoma|Symbol|Wingdings|Root Entry|WordDocument|1Table|0Table|SummaryInformation|DocumentSummaryInformation|CompObj|ObjInfo|MsoDataStore|bjbj)/i;
+      const seen = new Set();
+      const cleaned = [];
+
+      for (const line of rawLines) {
+        if (noiseRe.test(line)) continue;
+        const alphaNumCount = (line.match(/[a-zA-ZÀ-ỹ0-9]/g) || []).length;
+        if (alphaNumCount < 2 || alphaNumCount / line.length < 0.45) continue;
+        if (seen.has(line)) continue;
+        seen.add(line);
+        cleaned.push(line);
+      }
+      return cleaned;
+    }
+
+    function findValueAfter(paragraphs, regexList, fallback = "") {
+      for (let i = 0; i < paragraphs.length; i++) {
+        const line = paragraphs[i];
+        if (regexList.some((re) => re.test(line))) {
+          const idx = line.indexOf(":");
+          if (idx !== -1 && cleanText(line.slice(idx + 1))) {
+            return cleanText(line.slice(idx + 1));
+          }
+          if (i + 1 < paragraphs.length) return paragraphs[i + 1];
+        }
+      }
+      return fallback;
+    }
+
+    function collectBetween(paragraphs, startRegexList, stopRegexList) {
+      let active = false;
+      const out = [];
+      for (const line of paragraphs) {
+        if (!active) {
+          if (startRegexList.some((re) => re.test(line))) {
+            active = true;
+            const idx = line.indexOf(":");
+            if (idx !== -1 && cleanText(line.slice(idx + 1))) {
+              out.push(cleanText(line.slice(idx + 1)));
+            }
+          }
+          continue;
+        }
+        if (stopRegexList.some((re) => re.test(line))) break;
+        out.push(line);
+      }
+      return out.join(" | ");
+    }
+
+    function compressImageBlob(blob, maxWidth = 680, quality = 0.62) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        const url = URL.createObjectURL(blob);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          let width = img.width;
+          let height = img.height;
+          if (width > maxWidth) {
+            height = Math.round((height * maxWidth) / width);
+            width = maxWidth;
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, width, height);
+          ctx.drawImage(img, 0, 0, width, height);
+          canvas.toBlob((compressed) => resolve(compressed || blob), "image/jpeg", quality);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          resolve(blob);
+        };
+        img.src = url;
+      });
+    }
+
+    function parseBct3FromParagraphsAndTables(paragraphs, tables) {
+      const facilityKeywords = [
+        /Diện tích đất của trạm/i,
+        /Vườn quan trắc kích thước/i,
+        /Hàng rào/i,
+        /Đường đi trong vườn/i,
+        /Mặt vườn/i,
+        /Lều gồm/i,
+        /Đường đi lên vườn/i,
+        /Diện tích nhà làm việc/i,
+        /Diện tích nhà công vụ/i,
+        /Mốc độ cao/i,
+        /Cột gió/i
+      ];
+
+      const facilityLines = [];
+      const degradedItems = [];
+
+      for (let i = 0; i < paragraphs.length; i++) {
+        const line = paragraphs[i];
+        if (facilityKeywords.some((re) => re.test(line))) {
+          const next1 = paragraphs[i + 1] || "";
+          const next2 = paragraphs[i + 2] || "";
+          let statusNote = "";
+          if (/tình\s*trạng/i.test(next1)) {
+            statusNote = next1.includes(":") && cleanText(next1.split(":")[1])
+              ? cleanText(next1.split(":")[1])
+              : next2;
+          }
+          const summaryItem = statusNote ? `${line} (${statusNote})` : line;
+          if (!facilityLines.includes(summaryItem)) facilityLines.push(summaryItem);
+          if (/xuống cấp|hư hỏng|sạt lở|kém/i.test(summaryItem)) degradedItems.push(summaryItem);
+        }
+      }
+
+      for (let i = 0; i < paragraphs.length; i++) {
+        if (/xuống cấp|hư hỏng/i.test(paragraphs[i])) {
+          const context = [paragraphs[i - 2], paragraphs[i - 1], paragraphs[i]].filter(Boolean).join(" - ");
+          if (!degradedItems.some((d) => d.includes(paragraphs[i - 1] || paragraphs[i]))) {
+            degradedItems.push(context);
+          }
+        }
+      }
+
+      const instrumentSpecs = [
+        { key: "Nhiệt ký", pattern: /^Nhiệt ký$/i, isAuto: false },
+        { key: "Ẩm ký", pattern: /^Ẩm ký$/i, isAuto: false },
+        { key: "Khí áp kế", pattern: /^Khí áp kế$/i, isAuto: false },
+        { key: "Khí áp ký", pattern: /^Khí áp ký$/i, isAuto: false },
+        { key: "Nhiệt kế khô", pattern: /^Nhiệt kế khô$/i, isAuto: false },
+        { key: "Nhiệt kế ướt", pattern: /^Nhiệt kế ướt$/i, isAuto: false },
+        { key: "Nhiệt kế tối cao", pattern: /^Nhiệt kế tối cao$/i, isAuto: false },
+        { key: "Nhiệt kế tối thấp", pattern: /^Nhiệt kế tối thấp$/i, isAuto: false },
+        { key: "Nhật quang ký", pattern: /^Nhật quang\s*ký$/i, isAuto: false },
+        { key: "Vũ lượng kế", pattern: /^Vũ lượng kế$/i, isAuto: false },
+        { key: "Vũ lượng ký", pattern: /^Vũ lượng ký$/i, isAuto: false },
+        { key: "Ống đo mưa", pattern: /^Ống đo mưa$/i, isAuto: false },
+        { key: "Máy gió tự báo", pattern: /^Máy gió tự báo$/i, isAuto: false },
+        { key: "Piche", pattern: /^Piche$/i, isAuto: false },
+        { key: "Nhiệt kế mặt đất thường", pattern: /^Nhiệt kế thường$/i, isAuto: false },
+        { key: "Nhiệt kế mặt đất tối cao", pattern: /^Nhiệt kế tối cao$/i, isAuto: false },
+        { key: "Nhiệt kế mặt đất tối thấp", pattern: /^Nhiệt kế tối thấp$/i, isAuto: false },
+        { key: "Trạm KT tự động - Đầu đo gió", pattern: /^Đầu đo gió$/i, isAuto: true },
+        { key: "Trạm KT tự động - Đầu đo nhiệt", pattern: /^Đầu đo nhiệt$/i, isAuto: true },
+        { key: "Trạm KT tự động - Đầu đo ẩm", pattern: /^Đầu đo ẩm$/i, isAuto: true },
+        { key: "Trạm KT tự động - Đầu đo mưa", pattern: /^Đầu đo mưa$/i, isAuto: true },
+        { key: "Trạm KT tự động - Đầu đo áp", pattern: /^Đầu đo áp$/i, isAuto: true },
+        { key: "Trạm KT tự động - Đầu đo nắng", pattern: /^Đầu đo nắng$/i, isAuto: true },
+        { key: "Trạm KT tự động - Đầu đo bức xạ", pattern: /^Đầu đo bức xạ$/i, isAuto: true }
+      ];
+
+      const modelRegex = /(Fischer\d+s?|Kew|WQG[\s\-]*\d+|WQY[\s\-]*\d+|Cambell|SL[\s\-]*\d+|EL|TM1|Siêu âm|Điện dung|Chao lật|kiểu áp trở|Quang phổ|Xyphông|Thùng|2cm³|Ống đo 2cm³|Piche)/i;
+      const countryRegex = /^(Đức|Trung Quốc|TQ|Italya|Việt Nam|Adcon[\s\-]*Áo|OTT[\s\-]*Đức|Sutron[\s\-]*Mỹ|Lufft[\s\-]*Đức|Hà Lan|Nga)$/i;
+      const expiryRegex = /(\d{1,2}\/\d{4})/;
+      const qualityRegex = /^(Tốt|Kém|Hỏng)$/i;
+
+      let currentSection = "Đang hoạt động";
+      let inGroundTempBlock = false;
+      const equipmentList = [];
+
+      for (let tIdx = 0; tIdx < tables.length; tIdx++) {
+        const tbl = tables[tIdx];
+        const head = (tbl[0] || []).join(" ").toLowerCase();
+        if (head.includes("dụng cụ") || head.includes("hạn kiểm") || head.includes("tên máy")) {
+          const grpDefault = head.includes("dự phòng") ? "Dự phòng" : "Đang hoạt động";
+          for (const r of tbl.slice(1)) {
+            const nameCell = r[1] || r[0] || "";
+            const modelCell = r[2] || "—";
+            const serialCell = r[3] || "—";
+            const countryCell = r[4] || "—";
+            const expiryCell = r[5] || "—";
+            const qualityCell = r[6] || "Tốt";
+            if (nameCell && (r[2] || r[3] || r[5] || r[6])) {
+              equipmentList.push({
+                name: nameCell,
+                model: modelCell,
+                serial: serialCell,
+                country: countryCell,
+                expiry: expiryCell,
+                quality: qualityCell,
+                statusGroup: classifyBct3Group(nameCell, modelCell, grpDefault === "Dự phòng" ? 2 : 0)
+              });
+            }
+          }
+        }
+      }
+
+      if (equipmentList.length === 0) {
+        for (let i = 0; i < paragraphs.length; i++) {
+          const line = paragraphs[i];
+          if (/DỰ PHÒNG TẠI TRẠM/i.test(line)) {
+            currentSection = "Dự phòng";
+            inGroundTempBlock = false;
+            continue;
+          }
+          if (/ĐANG HOẠT ĐỘNG TẠI TRẠM/i.test(line)) {
+            currentSection = "Đang hoạt động";
+            inGroundTempBlock = false;
+            continue;
+          }
+          if (/Phương tiện đo nhiệt độ mặt đất|Phương tiện đo nhiệt độ đất/i.test(line)) {
+            inGroundTempBlock = true;
+            continue;
+          }
+          if (/Phương tiện đo nhiệt độ các lớp đất/i.test(line)) {
+            inGroundTempBlock = false;
+            continue;
+          }
+
+          const spec = instrumentSpecs.find((sp) => sp.pattern.test(line));
+          if (!spec) continue;
+
+          const lookahead = paragraphs.slice(i + 1, Math.min(paragraphs.length, i + 8));
+          const modelMatch = lookahead.find((w) => modelRegex.test(w)) || "";
+          const countryMatch = lookahead.find((w) => countryRegex.test(w)) || "";
+          const expLine = lookahead.find((w) => expiryRegex.test(w)) || "";
+          const expMatch = expLine.match(expiryRegex);
+          const qualMatch = lookahead.find((w) => qualityRegex.test(w)) || "";
+          const serialMatch =
+            lookahead.find(
+              (w) =>
+                w !== modelMatch &&
+                w !== countryMatch &&
+                w !== expLine &&
+                w !== qualMatch &&
+                !/^(TT|Tên dụng cụ|Kiểu|Số máy|Nước SX|Hạn kiểm|Chất lượng|Đầu đo|Bộ hiển thị)$/i.test(w) &&
+                /^(Không số|\d[\d\.\-\/\s]{1,22})$/i.test(w)
+            ) || "";
+
+          if (!modelMatch && !serialMatch && !countryMatch && !expMatch && !qualMatch) continue;
+
+          let displayName = spec.key;
+          if (inGroundTempBlock && /^Nhiệt kế (thường|tối cao|tối thấp)$/i.test(line)) {
+            displayName = line.replace(/^Nhiệt kế/i, "Nhiệt kế mặt đất");
+          }
+          if (currentSection === "Dự phòng" && !spec.isAuto) {
+            displayName = `${displayName} (Dự phòng)`;
+          }
+
+          equipmentList.push({
+            name: displayName,
+            model: modelMatch || "—",
+            serial: serialMatch || "—",
+            country: countryMatch || "—",
+            expiry: expMatch ? expMatch[1] : "—",
+            quality: qualMatch || "Tốt",
+            statusGroup: spec.isAuto ? "Trạm tự động" : currentSection
+          });
+        }
+      }
+
+      const staffList = [];
+      for (const tbl of tables) {
+        const head = (tbl[0] || []).join(" ").toLowerCase();
+        if (head.includes("họ và tên") || head.includes("trưởng trạm")) {
+          const startRow = head.includes("họ và tên") ? 1 : 0;
+          for (const r of tbl.slice(startRow)) {
+            if (r.length >= 2) {
+              const nameVal = r[1] || r[0];
+              if (nameVal && !/trình độ/i.test(nameVal)) {
+                staffList.push({
+                  tt: String(staffList.length + 1),
+                  name: nameVal,
+                  role: r[0] && r[0] !== nameVal ? r[0] : (staffList.length === 0 ? "Trưởng trạm" : "Quan trắc viên"),
+                  level: r[3] || r[2] || ""
+                });
+              }
+            }
+          }
+        }
+      }
+
+      if (staffList.length === 0) {
+        const roleRegex = /^(Trưởng trạm|Phó trưởng trạm|Quan trắc viên)$/i;
+        const levelRegex = /^(Đại Học|Đại học|Cao đẳng|Trung Cấp|Trung cấp|Cử nhân)$/i;
+        for (let i = 0; i < paragraphs.length; i++) {
+          if (roleRegex.test(paragraphs[i])) {
+            const role = paragraphs[i];
+            const name = paragraphs[i + 1] || "";
+            const level = paragraphs.slice(i + 2, i + 5).find((w) => levelRegex.test(w)) || "";
+            if (name && name.length >= 4 && !/Trình độ/i.test(name)) {
+              staffList.push({ tt: String(staffList.length + 1), name, role, level });
+            }
+          }
+        }
+      }
+
+      const autoItems = equipmentList.filter((e) => e.statusGroup === "Trạm tự động");
+      const autoSummary =
+        autoItems.length > 0
+          ? autoItems.map((e) => `${e.name.replace(/^Trạm KT tự động\s*-\s*/i, "")} (${e.model} - ${e.quality})`).join("; ")
+          : "Trạm khí tượng tự động hoạt động ổn định";
+
+      const corridorLine = findValueAfter(paragraphs, [/Hành lang an toàn kỹ thuật/i], "Không");
+
+      return {
+        staffList,
+        equipmentList,
+        facilitySummary:
+          facilityLines.length > 0
+            ? facilityLines.join("; ")
+            : "Đã kiểm kê công trình nhà trạm (Vườn QT, lều, nhà làm việc, nhà công vụ, cột gió)",
+        facilityIssues: degradedItems.join("; "),
+        hasFacilityIssue: degradedItems.length > 0,
+        autoStationSummary: autoSummary,
+        autoStationIssues: autoItems
+          .filter((e) => /kém|hỏng|lỗi/i.test(e.quality))
+          .map((e) => `${e.name}: ${e.quality}`)
+          .join("; "),
+        hasAutoStationIssue: autoItems.some((e) => /kém|hỏng|lỗi/i.test(e.quality)),
+        commsAndCorridor: `Hành lang an toàn kỹ thuật: ${corridorLine}`,
+        hasCorridorIssue: !/^không\.?$/i.test(cleanText(corridorLine)) && !/không vi phạm/i.test(corridorLine),
+        prosCons: "Thực hiện đúng quy trình, quy phạm, bảo dưỡng công trình đúng quy định. HSKT cập nhật đầy đủ.",
+        proposal:
+          degradedItems.length > 0
+            ? `Đề nghị khắc phục công trình xuống cấp: ${degradedItems.join("; ")}`
+            : "Không",
+        hasProposal: degradedItems.length > 0
+      };
+    }
+
+    async function parseAndSlimWordFile(file, forcedType, chosenStation, chosenPeriod) {
+      const lowerName = file.name.toLowerCase();
+      const isDocx = lowerName.endsWith(".docx");
+      const isDoc = lowerName.endsWith(".doc");
+      const arrayBuffer = await file.arrayBuffer();
+
+      let paragraphs = [];
+      let tables = [];
+      let mediaCount = 0;
+      let slimBlob = null;
+      let slimFileName = file.name;
+
+      if (isDocx) {
+        const zip = await JSZip.loadAsync(arrayBuffer);
+        const docXmlFile = zip.file("word/document.xml");
+        if (docXmlFile) {
+          const xmlStr = await docXmlFile.async("string");
+          const parser = new DOMParser();
+          const xmlDoc = parser.parseFromString(xmlStr, "application/xml");
+          const parsed = extractXmlText(xmlDoc);
+          paragraphs = parsed.paragraphs;
+          tables = parsed.tables;
+        }
+
+        const mediaEntries = [];
+        zip.forEach((relativePath, zipEntry) => {
+          if (!zipEntry.dir && relativePath.startsWith("word/media/")) {
+            mediaEntries.push({ relativePath, zipEntry });
+          }
+        });
+        mediaCount = mediaEntries.length;
+
+        for (const item of mediaEntries) {
+          const ext = item.relativePath.split(".").pop()?.toLowerCase() || "";
+          if (["jpg", "jpeg", "png", "webp", "bmp"].includes(ext)) {
+            const rawBlob = await item.zipEntry.async("blob");
+            const compressedBlob = await compressImageBlob(rawBlob, 680, 0.62);
+            zip.file(item.relativePath, await compressedBlob.arrayBuffer());
+          }
+        }
+        if (zip.file("docProps/thumbnail.jpeg")) zip.remove("docProps/thumbnail.jpeg");
+
+        slimBlob = await zip.generateAsync({
+          type: "blob",
+          compression: "DEFLATE",
+          compressionOptions: { level: 9 }
+        });
+        slimFileName = file.name.replace(/\.docx$/i, "_gon.docx");
+      } else if (isDoc) {
+        paragraphs = extractLegacyDocParagraphs(arrayBuffer);
+        const cleanDocText = paragraphs.join("\n");
+        slimBlob = new Blob(["\ufeff" + cleanDocText], { type: "application/msword;charset=utf-8" });
+        slimFileName = file.name.replace(/\.doc$/i, "_gon.doc");
+      }
+
+      const slimBase64 = await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const res = String(reader.result || "");
+          resolve(res.includes(",") ? res.split(",")[1] : res);
+        };
+        reader.readAsDataURL(slimBlob);
+      });
+
+      const fullText = paragraphs.join(" ").toLowerCase();
+      let detectedType = forcedType;
+      if (!detectedType) {
+        if (fullText.includes("bct-3") || fullText.includes("thống kê tình hình trạm")) detectedType = "BCT-3";
+        else if (fullText.includes("phụ lục tv1") || fullText.includes("trạm thủy văn")) detectedType = "TV1";
+        else detectedType = "BCT-2";
+      }
+
+      if (detectedType === "BCT-3") {
+        const parsedBct3 = parseBct3FromParagraphsAndTables(paragraphs, tables);
+        return {
+          id: `BCT-3-${chosenStation}-${chosenPeriod}-${Date.now()}`.replace(/\s+/g, "_"),
+          reportType: "BCT-3",
+          stationName: chosenStation,
+          period: chosenPeriod,
+          reportDate: formatDateDDMMYYYY(),
+          fileExt: isDoc ? ".doc" : ".docx",
+          staffTarget: parsedBct3.staffList.length || 4,
+          staffActual: parsedBct3.staffList.length || 4,
+          staffList: parsedBct3.staffList,
+          equipmentList: parsedBct3.equipmentList,
+          facilitySummary: parsedBct3.facilitySummary,
+          facilityIssues: parsedBct3.facilityIssues,
+          hasFacilityIssue: parsedBct3.hasFacilityIssue,
+          autoStationSummary: parsedBct3.autoStationSummary,
+          autoStationIssues: parsedBct3.autoStationIssues,
+          hasAutoStationIssue: parsedBct3.hasAutoStationIssue,
+          commsAndCorridor: parsedBct3.commsAndCorridor,
+          hasCorridorIssue: parsedBct3.hasCorridorIssue,
+          prosCons: parsedBct3.prosCons,
+          proposal: parsedBct3.proposal,
+          hasProposal: parsedBct3.hasProposal,
+          originalBytes: file.size,
+          slimBytes: slimBlob.size,
+          mediaCount,
+          slimBase64,
+          slimFileName
+        };
+      }
+
+      const staffList = [];
+      const equipmentList = [];
+
+      for (const tbl of tables) {
+        const head = (tbl[0] || []).join(" ").toLowerCase();
+        if (head.includes("họ và tên") || head.includes("trưởng trạm")) {
+          const startRow = head.includes("họ và tên") ? 1 : 0;
+          for (const r of tbl.slice(startRow)) {
+            if (r.length >= 2) {
+              const nameVal = r[1] || r[0];
+              if (nameVal && !/trình độ/i.test(nameVal)) {
+                staffList.push({
+                  tt: String(staffList.length + 1),
+                  name: nameVal,
+                  role: r[0] && r[0] !== nameVal ? r[0] : (staffList.length === 0 ? "Trưởng trạm" : "Quan trắc viên"),
+                  level: r[3] || r[2] || ""
+                });
+              }
+            }
+          }
+        } else if (head.includes("dụng cụ") || head.includes("hạn kiểm") || head.includes("tên máy") || head.includes("hạn sử dụng")) {
+          for (const r of tbl.slice(1)) {
+            if (r.length >= 2 && (r[1] || r[2])) {
+              equipmentList.push({
+                name: r[1] || "",
+                model: detectedType === "BCT-2" ? r[2] || "—" : r[3] || "—",
+                serial: detectedType === "BCT-2" ? r[3] || "—" : r[4] || "—",
+                expiry: detectedType === "BCT-2" ? r[5] || "—" : r[8] || "—",
+                quality: detectedType === "BCT-2" ? r[6] || "Tốt" : r[9] || "Tốt",
+                statusGroup: "Đang hoạt động"
+              });
+            }
+          }
+        }
+      }
+
+      const base = {
+        id: `${detectedType}-${chosenStation}-${chosenPeriod}-${Date.now()}`.replace(/\s+/g, "_"),
+        reportType: detectedType,
+        stationName: chosenStation,
+        period: chosenPeriod,
+        reportDate: formatDateDDMMYYYY(),
+        fileExt: isDoc ? ".doc" : ".docx",
+        staffList,
+        equipmentList,
+        originalBytes: file.size,
+        slimBytes: slimBlob.size,
+        mediaCount,
+        slimBase64,
+        slimFileName
+      };
+
+      if (detectedType === "BCT-2") {
+        const observationStatus = collectBetween(paragraphs, [/0?3\.\s*Tình hình quan trắc/i], [/^4\.\s*Tình hình học tập/i]);
+        const autoSensorStatus = collectBetween(paragraphs, [/^6\.\s*Tình hình các yếu tố/i], [/^7\.\s*Tình hình thông tin/i]);
+        const commsAndCorridor = collectBetween(paragraphs, [/^7\.\s*Tình hình thông tin/i], [/^8\.\s*Hồ sơ kỹ thuật/i]);
+        const disasterNotes = collectBetween(paragraphs, [/^10\.\s*Thiên tai/i], [/^11\.\s*Nhận xét chung/i]);
+        const prosCons = collectBetween(paragraphs, [/^11\.\s*Nhận xét chung/i], [/^12\.\s*Những đề nghị/i]);
+        const proposal = findValueAfter(paragraphs, [/12\.\s*Những đề nghị/i], "Không");
+
+        return {
+          ...base,
+          staffTarget: staffList.length || 4,
+          staffActual: staffList.length || 4,
+          observationStatus: observationStatus || fullText.slice(0, 260),
+          hasViolation: observationStatus.toLowerCase().includes("sai phạm:") && !observationStatus.toLowerCase().includes("sai phạm: không"),
+          autoSensorStatus,
+          hasAutoIssue: /không chính xác|hỏng|lỗi|mất tín hiệu|kém|không hoạt động/i.test(autoSensorStatus),
+          commsAndCorridor,
+          hasCorridorIssue: /không đảm bảo|sạt lở|hư hỏng|mất liên lạc/i.test(commsAndCorridor),
+          disasterNotes: disasterNotes || "Không có",
+          hasDisaster: !/^không(\s*có)?\.?$/i.test(cleanText(disasterNotes || "Không có")),
+          prosCons,
+          proposal: proposal || "Không",
+          hasProposal: !/^không\.?$/i.test(cleanText(proposal || "Không"))
+        };
+      }
+
+      const nhanLucLine = findValueAfter(paragraphs, [/Chỉ tiêu biên chế/i], "");
+      const targetMatch = nhanLucLine.match(/Chỉ tiêu[^:：]*[:：]\s*(\d+)/i);
+      const actualMatch = nhanLucLine.match(/hiện có[^:：]*[:：]\s*(\d+)/i);
+      const interruptionNotes = findValueAfter(paragraphs, [/^7\.\s*Ghi rõ yếu tố/i], "Không có yếu tố nào bị gián đoạn.");
+      const proposal = collectBetween(paragraphs, [/V\.\s*KIẾN NGHỊ/i], [/Nơi nhận/i, /Trưởng trạm/i]);
+
+      return {
+        ...base,
+        staffTarget: targetMatch ? Number(targetMatch[1]) : (staffList.length || 4),
+        staffActual: actualMatch ? Number(actualMatch[1]) : (staffList.length || 4),
+        waterLevelSummary: findValueAfter(paragraphs, [/^Mực nước/i], ""),
+        dischargeSummary: findValueAfter(paragraphs, [/^Lưu lượng nước/i], ""),
+        rainfallSummary: findValueAfter(paragraphs, [/Tổng lượng mưa tháng/i], ""),
+        waterTempSummary: findValueAfter(paragraphs, [/^6\.\s*Nhiệt độ nước/i], ""),
+        interruptionNotes,
+        hasInterruption: !/không có yếu tố nào bị gián đoạn/i.test(interruptionNotes),
+        qualityRating: collectBetween(paragraphs, [/IV\.\s*ĐÁNH GIÁ CHẤT LƯỢNG/i], [/V\.\s*KIẾN NGHỊ/i]),
+        proposal: proposal || "Không",
+        hasProposal: Boolean(proposal && !/^không\.?$/i.test(cleanText(proposal)))
+      };
+    }
+
+    function downloadSlimFileById(id) {
+      const rec =
+        records.find((r) => r.id === id) ||
+        (pendingPreviewRecord && pendingPreviewRecord.id === id ? pendingPreviewRecord : null);
+      if (!rec || !rec.slimBase64) return;
+      const byteChars = atob(rec.slimBase64);
+      const byteNums = new Array(byteChars.length);
+      for (let i = 0; i < byteChars.length; i++) byteNums[i] = byteChars.charCodeAt(i);
+      const mime =
+        rec.fileExt === ".doc"
+          ? "application/msword"
+          : "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+      const blob = new Blob([new Uint8Array(byteNums)], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = rec.slimFileName || `${rec.stationName}_gon${rec.fileExt || ".docx"}`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportCsvUtf8Bom(filename, headers, rows) {
+      const esc = (v) => {
+        const s = String(v ?? "");
+        return s.includes('"') || s.includes(",") || s.includes("\n")
+          ? `"${s.replace(/"/g, '""')}"`
+          : s;
+      };
+      const csv = "\ufeff" + [headers.map(esc).join(","), ...rows.map((r) => r.map(esc).join(","))].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function buildRadarCards(periodRecords, periodStr) {
+      const stationGroups = [];
+      let totalEquipIssues = 0;
+
+      for (const r of periodRecords) {
+        const bullets = [];
+        const flaggedEquips = (r.equipmentList || []).filter((eq) => {
+          const badQ = /kém|hỏng|cần sửa/i.test(eq.quality || "");
+          const expSoon = isExpiringSoon(eq.expiry, periodStr);
+          return badQ || expSoon;
+        });
+
+        totalEquipIssues += flaggedEquips.length;
+
+        for (const eq of flaggedEquips) {
+          const grp = eq.statusGroup ? ` [${eq.statusGroup}]` : "";
+          const reason = /kém|hỏng/i.test(eq.quality || "")
+            ? `${eq.quality}`
+            : `hết/sắp hết hạn KĐ (${eq.expiry})`;
+          bullets.push({
+            color: eq.statusGroup === "Dự phòng" ? "bg-amber-500" : "bg-rose-500",
+            label: eq.statusGroup === "Trạm tự động" ? "Trạm tự động" : "Thiết bị",
+            text: `${eq.name}${grp} (${eq.model || "—"}): ${reason}`
+          });
+        }
+
+        if (r.reportType === "BCT-3") {
+          if (r.hasFacilityIssue) bullets.push({ color: "bg-amber-500", label: "Công trình", text: r.facilityIssues });
+          if (r.hasAutoStationIssue) bullets.push({ color: "bg-rose-500", label: "Trạm tự động", text: r.autoStationIssues || r.autoStationSummary });
+          if (r.hasCorridorIssue) bullets.push({ color: "bg-rose-500", label: "Hành lang kỹ thuật", text: r.commsAndCorridor });
+        } else if (r.reportType === "BCT-2") {
+          if (r.hasAutoIssue) bullets.push({ color: "bg-rose-500", label: "Đo tự động", text: r.autoSensorStatus });
+          if (r.hasCorridorIssue) bullets.push({ color: "bg-rose-500", label: "Hành lang kỹ thuật", text: r.commsAndCorridor });
+          if (r.hasViolation) bullets.push({ color: "bg-rose-600", label: "Sai phạm", text: r.observationStatus });
+          if (r.hasDisaster) bullets.push({ color: "bg-amber-500", label: "Thiên tai", text: r.disasterNotes });
+          if (r.hasProposal) bullets.push({ color: "bg-sky-500", label: "Đề nghị", text: r.proposal });
+        } else {
+          if (r.staffTarget && r.staffActual !== r.staffTarget) {
+            bullets.push({
+              color: "bg-amber-500",
+              label: "Biên chế",
+              text: `Chỉ tiêu ${r.staffTarget} người, hiện có ${r.staffActual} người (thiếu ${r.staffTarget - r.staffActual})`
+            });
+          }
+          if (r.hasProposal) bullets.push({ color: "bg-sky-500", label: "Kiến nghị", text: `Đề nghị của trạm: ${r.proposal}` });
+          if (r.hasInterruption) bullets.push({ color: "bg-rose-500", label: "Gián đoạn số liệu", text: r.interruptionNotes });
+        }
+
+        if (bullets.length > 0) {
+          const typeMap = {
+            "BCT-2": { label: "KHÍ TƯỢNG BCT-2 (THÁNG)", cls: "text-sky-700" },
+            "BCT-3": { label: "KHÍ TƯỢNG BCT-3 (QUÝ)", cls: "text-teal-700" },
+            "TV1": { label: "THỦY VĂN TV1 (THÁNG)", cls: "text-indigo-700" }
+          };
+          const meta = typeMap[r.reportType] || typeMap["BCT-2"];
+          stationGroups.push({
+            typeLabel: meta.label,
+            typeBadgeClass: meta.cls,
+            stationName: r.stationName,
+            reportDate: r.reportDate,
+            bullets
+          });
+        }
+      }
+      return { stationGroups, totalEquipIssues };
+    }
+
+    function openLoginModal() {
+      const sel = document.getElementById("loginStationSelect");
+      sel.innerHTML = ALL_STATION_ACCOUNTS.map(
+        (acc) => `<option value="${escapeHtml(acc.key)}">${escapeHtml(acc.label)}</option>`
+      ).join("");
+      document.getElementById("loginPasswordInput").value = "";
+      document.getElementById("loginErrorBox").classList.add("hidden");
+      selectLoginRole(loginRoleChoice);
+      document.getElementById("loginModal").classList.remove("hidden");
+    }
+
+    function closeLoginModal() {
+      document.getElementById("loginModal").classList.add("hidden");
+    }
+
+    function selectLoginRole(role) {
+      loginRoleChoice = role;
+      const adminBtn = document.getElementById("loginRoleAdminBtn");
+      const stationBtn = document.getElementById("loginRoleStationBtn");
+      const pickerWrap = document.getElementById("loginStationPickerWrap");
+      const hint = document.getElementById("loginHintText");
+
+      if (role === "admin") {
+        adminBtn.className = "py-2.5 px-3 rounded-xl border-2 border-sky-700 bg-sky-50 text-sky-900 text-xs font-extrabold cursor-pointer";
+        stationBtn.className = "py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-bold cursor-pointer";
+        pickerWrap.classList.add("hidden");
+        hint.innerHTML = `Nhập mật khẩu quản trị Đài tỉnh (Admin) để mở khóa.`;
+      } else {
+        stationBtn.className = "py-2.5 px-3 rounded-xl border-2 border-indigo-700 bg-indigo-50 text-indigo-900 text-xs font-extrabold cursor-pointer";
+        adminBtn.className = "py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-bold cursor-pointer";
+        pickerWrap.classList.remove("hidden");
+        updateStationLoginHint();
+      }
+    }
+
+    function updateStationLoginHint() {
+      const key = document.getElementById("loginStationSelect").value;
+      const acc = ALL_STATION_ACCOUNTS.find((a) => a.key === key);
+      if (acc) {
+        document.getElementById("loginHintText").textContent =
+          `Nhập mật khẩu riêng của ${acc.label} để nộp và quản lý báo cáo trạm.`;
+      }
+    }
+
+    document.getElementById("loginStationSelect").addEventListener("change", updateStationLoginHint);
+    document.getElementById("loginPasswordInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") submitLogin();
+    });
+
+    function submitLogin() {
+      const pwd = document.getElementById("loginPasswordInput").value.trim();
+      const errBox = document.getElementById("loginErrorBox");
+
+      if (loginRoleChoice === "admin") {
+        if (pwd === passwordsMap.ADMIN) {
+          currentUser = { role: "admin" };
+          saveSession();
+          closeLoginModal();
+          applyAuthPermissions();
+          renderAll();
+        } else {
+          errBox.textContent = "Sai mật khẩu quản trị Đài tỉnh (Admin).";
+          errBox.classList.remove("hidden");
+        }
+      } else {
+        const key = document.getElementById("loginStationSelect").value;
+        const acc = ALL_STATION_ACCOUNTS.find((a) => a.key === key);
+        if (acc && pwd === passwordsMap[key]) {
+          currentUser = { role: "station", key: acc.key, domain: acc.domain, name: acc.name };
+          saveSession();
+          closeLoginModal();
+          applyAuthPermissions();
+          renderAll();
+          switchMainTab("portal");
+        } else {
+          errBox.textContent = "Sai mật khẩu đăng nhập của trạm đã chọn.";
+          errBox.classList.remove("hidden");
+        }
+      }
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      pendingPreviewRecord = null;
+      document.getElementById("previewBox").classList.add("hidden");
+      saveSession();
+      applyAuthPermissions();
+      renderAll();
+    }
+
+    function openPasswordModal() {
+      if (!currentUser || currentUser.role !== "admin") return;
+      const container = document.getElementById("passwordListContainer");
+      let html = `
+        <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="font-extrabold text-sky-950">Tài khoản Quản trị Đài tỉnh (Admin)</div>
+            <div class="text-slate-600">Toàn quyền theo dõi, chỉnh sửa, xóa và cấp mật khẩu trạm</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="pwdInput_ADMIN" type="text" value="${escapeHtml(passwordsMap.ADMIN)}" class="border border-slate-300 rounded-lg px-2.5 py-1.5 font-mono font-bold w-28 bg-white" />
+            <button type="button" onclick="saveSinglePassword('ADMIN')" class="px-3 py-1.5 rounded-lg bg-sky-700 text-white font-bold cursor-pointer">Lưu</button>
+          </div>
+        </div>
+        <div class="font-bold text-slate-700 pt-2">Danh sách mật khẩu 24 Trạm (8 Khí tượng + 16 Thủy văn):</div>
+      `;
+
+      for (const acc of ALL_STATION_ACCOUNTS) {
+        const safeId = acc.key.replace(/[^a-zA-Z0-9]/g, "_");
+        html += `
+          <div class="p-2.5 rounded-xl border border-slate-200 flex items-center justify-between gap-2 bg-slate-50/70">
+            <span class="font-semibold text-slate-800">${escapeHtml(acc.label)}</span>
+            <div class="flex items-center gap-2">
+              <input id="pwdInput_${safeId}" type="text" value="${escapeHtml(passwordsMap[acc.key] || acc.defaultPass)}" class="border border-slate-300 rounded-lg px-2.5 py-1 font-mono font-bold w-24 bg-white" />
+              <button type="button" onclick="saveStationPassword('${escapeHtml(acc.key)}', 'pwdInput_${safeId}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold cursor-pointer">Đổi</button>
+            </div>
+          </div>`;
+      }
+
+      container.innerHTML = html;
+      document.getElementById("passwordModal").classList.remove("hidden");
+    }
+
+    function closePasswordModal() {
+      document.getElementById("passwordModal").classList.add("hidden");
+    }
+
+    function saveSinglePassword(key) {
+      const val = cleanText(document.getElementById(`pwdInput_${key}`).value);
+      if (!val) return alert("Mật khẩu không được để trống.");
+      passwordsMap[key] = val;
+      savePasswords();
+      alert("Đã cập nhật mật khẩu Admin thành công!");
+    }
+
+    function saveStationPassword(key, inputId) {
+      const val = cleanText(document.getElementById(inputId).value);
+      if (!val) return alert("Mật khẩu trạm không được để trống.");
+      passwordsMap[key] = val;
+      savePasswords();
+      alert(`Đã cập nhật mật khẩu mới (${val}) cho trạm!`);
+    }
+
+    function resetDefaultPasswords() {
+      if (!confirm("Khôi phục toàn bộ mật khẩu về mặc định (admin123, kt01..kt08, tv01..tv16)?")) return;
+      localStorage.removeItem(PASS_STORAGE_KEY);
+      passwordsMap = loadPasswords();
+      openPasswordModal();
+    }
+
+    function applyAuthPermissions() {
+      const pill = document.getElementById("authStatusPill");
+      const btnLogin = document.getElementById("btnOpenLogin");
+      const btnLogout = document.getElementById("btnLogout");
+      const btnPwd = document.getElementById("btnManagePasswords");
+      const adminControls = document.getElementById("adminToolbarControls");
+      const guestBar = document.getElementById("guestNoticeBar");
+
+      const portalLocked = document.getElementById("portalLockedBox");
+      const portalActive = document.getElementById("portalActiveForm");
+      const portalBadge = document.getElementById("portalPermissionBadge");
+      const btnBCT2 = document.getElementById("btnTypeBCT2");
+      const btnBCT3 = document.getElementById("btnTypeBCT3");
+      const btnTV1 = document.getElementById("btnTypeTV1");
+      const selStation = document.getElementById("selectStation");
+
+      if (!currentUser) {
+        pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span class="text-slate-300">Chế độ: <strong class="text-amber-300">Chỉ xem (Chưa đăng nhập)</strong></span>`;
+        btnLogin.classList.remove("hidden");
+        btnLogout.classList.add("hidden");
+        btnPwd.classList.add("hidden");
+        adminControls.classList.add("hidden");
+        guestBar.classList.remove("hidden");
+
+        portalLocked.classList.remove("hidden");
+        portalActive.classList.add("hidden");
+        portalBadge.className = "bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold px-2.5 py-1 rounded-full";
+        portalBadge.textContent = "Khóa: Cần đăng nhập";
+      } else if (currentUser.role === "admin") {
+        pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span class="text-emerald-200">Đang đăng nhập: <strong>Đài tỉnh (Admin toàn quyền)</strong></span>`;
+        btnLogin.classList.add("hidden");
+        btnLogout.classList.remove("hidden");
+        btnPwd.classList.remove("hidden");
+        adminControls.classList.remove("hidden");
+        guestBar.classList.add("hidden");
+
+        portalLocked.classList.add("hidden");
+        portalActive.classList.remove("hidden");
+        portalBadge.className = "bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-2.5 py-1 rounded-full";
+        portalBadge.textContent = "Quyền Admin: Nộp thay mọi trạm";
+
+        btnBCT2.disabled = false;
+        btnBCT3.disabled = false;
+        btnTV1.disabled = false;
+        selStation.disabled = false;
+        populateStationDropdown();
+      } else if (currentUser.role === "station") {
+        const domainText = currentUser.domain === "KT" ? "BCT-2 & BCT-3" : "TV1";
+        pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-sky-400"></span><span class="text-sky-200">Trạm: <strong>${escapeHtml(currentUser.name)} (${domainText})</strong></span>`;
+        btnLogin.classList.add("hidden");
+        btnLogout.classList.remove("hidden");
+        btnPwd.classList.add("hidden");
+        adminControls.classList.add("hidden");
+        guestBar.classList.add("hidden");
+
+        portalLocked.classList.add("hidden");
+        portalActive.classList.remove("hidden");
+        portalBadge.className = "bg-sky-50 text-sky-800 border border-sky-200 text-xs font-bold px-2.5 py-1 rounded-full";
+        portalBadge.textContent = `Chỉ nộp cho: ${currentUser.name}`;
+
+        if (currentUser.domain === "KT") {
+          if (uploadType === "TV1") uploadType = "BCT-2";
+          btnBCT2.disabled = false;
+          btnBCT3.disabled = false;
+          btnTV1.disabled = true;
+        } else {
+          uploadType = "TV1";
+          btnBCT2.disabled = true;
+          btnBCT3.disabled = true;
+          btnTV1.disabled = false;
+        }
+        updateTypeButtonsUI();
+        populateStationDropdown();
+        selStation.value = currentUser.name;
+        selStation.disabled = true;
+      }
+    }
+
+    function updateTypeButtonsUI() {
+      const btnBCT2 = document.getElementById("btnTypeBCT2");
+      const btnBCT3 = document.getElementById("btnTypeBCT3");
+      const btnTV1 = document.getElementById("btnTypeTV1");
+
+      const baseInactive = "py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-bold transition cursor-pointer disabled:opacity-40";
+      btnBCT2.className = uploadType === "BCT-2"
+        ? "py-2.5 px-2 rounded-xl border-2 border-sky-600 bg-sky-50 text-sky-900 text-xs font-extrabold transition cursor-pointer disabled:opacity-75"
+        : baseInactive;
+      btnBCT3.className = uploadType === "BCT-3"
+        ? "py-2.5 px-2 rounded-xl border-2 border-teal-600 bg-teal-50 text-teal-900 text-xs font-extrabold transition cursor-pointer disabled:opacity-75"
+        : baseInactive;
+      btnTV1.className = uploadType === "TV1"
+        ? "py-2.5 px-2 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-900 text-xs font-extrabold transition cursor-pointer disabled:opacity-75"
+        : baseInactive;
+    }
+
+    function populateStationDropdown() {
+      const sel = document.getElementById("selectStation");
+      const list = uploadType === "TV1" ? HYDROLOGY_STATIONS : METEOROLOGY_STATIONS;
+      sel.innerHTML = list
+        .map((st) => `<option value="${escapeHtml(st)}">${escapeHtml(st)}</option>`)
+        .join("");
+    }
+
+    function canDeleteRecord(rec) {
+      if (!currentUser) return false;
+      if (currentUser.role === "admin") return true;
+      return currentUser.role === "station" && currentUser.name === rec.stationName;
+    }
+
+    function deleteRecordById(id) {
+      const rec = records.find((r) => r.id === id);
+      if (!rec || !canDeleteRecord(rec)) return;
+      if (!confirm(`Xóa báo cáo của ${rec.stationName} (${rec.reportType} - kỳ ${rec.period})?`)) return;
+      records = records.filter((r) => r.id !== id);
+      saveToLocalStorage();
+      renderAll();
+    }
+
+    function renderAll() {
+      const isQ = isQuarterlyPeriod(selectedPeriod);
+      const periodRecords = records.filter((r) => r.period === selectedPeriod);
+      const bct2Records = periodRecords.filter((r) => r.reportType === "BCT-2");
+      const bct3Records = periodRecords.filter((r) => r.reportType === "BCT-3");
+      const hydRecords = periodRecords.filter((r) => r.reportType === "TV1");
+
+      const totalOrig = records.reduce((s, r) => s + (r.originalBytes || 0), 0);
+      const totalSlim = records.reduce((s, r) => s + (r.slimBytes || 0), 0);
+      document.getElementById("storageStatsBadge").textContent =
+        `Đã nén: ${formatBytes(totalOrig)} → ${formatBytes(totalSlim)}`;
+
+      const { stationGroups, totalEquipIssues } = buildRadarCards(periodRecords, selectedPeriod);
+
+      if (isQ) {
+        document.getElementById("badgeSubmittedCount").textContent = `${bct3Records.length}/8 trạm KT (Quý)`;
+        document.getElementById("kpiMetTitle").textContent = "TIẾN ĐỘ KHÍ TƯỢNG QUÝ (BCT-3)";
+        document.getElementById("kpiMetDone").textContent = bct3Records.length;
+        document.getElementById("kpiMetPct").textContent = `${Math.round((bct3Records.length / 8) * 100)}%`;
+
+        const totalQDevices = bct3Records.reduce((sum, r) => sum + (r.equipmentList ? r.equipmentList.length : 0), 0);
+        document.getElementById("kpiSecondTitle").textContent = "TỔNG THIẾT BỊ & TỰ ĐỘNG QUÝ";
+        document.getElementById("kpiHydDone").textContent = totalQDevices;
+        document.getElementById("kpiHydDenom").textContent = " mục";
+        document.getElementById("kpiHydPct").textContent = `${bct3Records.length} trạm`;
+      } else {
+        document.getElementById("badgeSubmittedCount").textContent = `${periodRecords.length}/24 đã nộp`;
+        document.getElementById("kpiMetTitle").textContent = "TIẾN ĐỘ KHÍ TƯỢNG (BCT-2)";
+        document.getElementById("kpiMetDone").textContent = bct2Records.length;
+        document.getElementById("kpiMetPct").textContent = `${Math.round((bct2Records.length / 8) * 100)}%`;
+
+        document.getElementById("kpiSecondTitle").textContent = "TIẾN ĐỘ THỦY VĂN (TV1)";
+        document.getElementById("kpiHydDone").textContent = hydRecords.length;
+        document.getElementById("kpiHydDenom").textContent = " / 16 trạm";
+        document.getElementById("kpiHydPct").textContent = `${Math.round((hydRecords.length / 16) * 100)}%`;
+      }
+
+      document.getElementById("badgeAlertCount").textContent = `${stationGroups.length} cần chú ý`;
+      document.getElementById("kpiAlertStations").textContent = stationGroups.length;
+      document.getElementById("kpiEquipIssues").textContent = totalEquipIssues;
+
+      document.getElementById("radarHeading").textContent =
+        `Radar Điểm Cần Chú Ý & Biến Động Kỳ ${selectedPeriod}`;
+      document.getElementById("radarBadgePill").textContent =
+        `${stationGroups.length} trạm có lưu ý`;
+
+      const radarContainer = document.getElementById("radarCardsContainer");
+      if (stationGroups.length === 0) {
+        radarContainer.innerHTML = `
+          <div class="col-span-full bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-xs font-semibold text-emerald-800">
+            Tất cả các trạm đã nộp trong kỳ ${escapeHtml(selectedPeriod)} đều hoạt động bình thường, chưa ghi nhận điểm bất thường.
+          </div>`;
+      } else {
+        radarContainer.innerHTML = stationGroups
+          .map(
+            (g) => `
+            <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-4 space-y-2.5 hover:border-rose-300 transition">
+              <div class="flex items-center justify-between text-[11px] font-extrabold">
+                <span class="${g.typeBadgeClass} uppercase tracking-wider">${escapeHtml(g.typeLabel)}</span>
+                <span class="text-slate-400 font-semibold">${escapeHtml(g.reportDate)}</span>
+              </div>
+              <h3 class="text-sm font-extrabold text-slate-900">${escapeHtml(g.stationName)}</h3>
+              <ul class="space-y-1.5 text-xs text-slate-700 leading-relaxed">
+                ${g.bullets
+                  .map(
+                    (b) => `
+                  <li class="flex items-start gap-2">
+                    <span class="w-1.5 h-1.5 rounded-full ${b.color} mt-1.5 shrink-0"></span>
+                    <span><strong class="text-slate-900">${escapeHtml(b.label)}:</strong> ${escapeHtml(b.text)}</span>
+                  </li>`
+                  )
+                  .join("")}
+              </ul>
+            </div>`
+          )
+          .join("");
+      }
+
+      const submittedKeys = new Set(periodRecords.map((r) => `${r.reportType}|${r.stationName}`));
+      document.getElementById("checklistSubtitle").textContent = `Kỳ báo cáo: ${selectedPeriod}`;
+      const metTargetType = isQ ? "BCT-3" : "BCT-2";
+      const metDoneCount = isQ ? bct3Records.length : bct2Records.length;
+      document.getElementById("checklistMetTitle").textContent = isQ
+        ? "Khí tượng — BCT-3 Quý (8 trạm)"
+        : "Khí tượng — BCT-2 Tháng (8 trạm)";
+      document.getElementById("progMetLabel").textContent = `${metDoneCount}/8`;
+
+      document.getElementById("listMetProgress").innerHTML = METEOROLOGY_STATIONS.map((st) => {
+        const done = submittedKeys.has(`${metTargetType}|${st}`);
+        return `
+          <li class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-100">
+            <span class="font-medium text-slate-700 truncate">${escapeHtml(st)}</span>
+            <span class="px-2 py-0.5 rounded text-[11px] font-bold ${
+              done ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-500"
+            }">${done ? "Đã nộp" : "Chưa nộp"}</span>
+          </li>`;
+      }).join("");
+
+      const hydBlock = document.getElementById("checklistHydBlock");
+      if (isQ) {
+        hydBlock.classList.add("hidden");
+      } else {
+        hydBlock.classList.remove("hidden");
+        document.getElementById("progHydLabel").textContent = `${hydRecords.length}/16`;
+        document.getElementById("listHydProgress").innerHTML = HYDROLOGY_STATIONS.map((st) => {
+          const done = submittedKeys.has(`TV1|${st}`);
+          return `
+            <li class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-100">
+              <span class="font-medium text-slate-700 truncate">${escapeHtml(st)}</span>
+              <span class="px-2 py-0.5 rounded text-[11px] font-bold ${
+                done ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-500"
+              }">${done ? "Đã nộp" : "Chưa nộp"}</span>
+            </li>`;
+        }).join("");
+      }
+
+      renderDataTable(bct2Records, bct3Records, hydRecords, periodRecords);
+    }
+
+    function renderDataTable(bct2Records, bct3Records, hydRecords, periodRecords) {
+      const q = searchQuery.trim().toLowerCase();
+      const panel = document.getElementById("tablePanelContent");
+
+      if (currentSubTab === "BCT-2") {
+        const rows = bct2Records.filter(
+          (r) =>
+            !q ||
+            r.stationName.toLowerCase().includes(q) ||
+            (r.autoSensorStatus || "").toLowerCase().includes(q) ||
+            (r.commsAndCorridor || "").toLowerCase().includes(q)
+        );
+        if (rows.length === 0) {
+          panel.innerHTML = `<div class="p-6 text-center text-xs text-slate-500">Không có dữ liệu Khí tượng BCT-2 (Tháng) trong kỳ ${escapeHtml(selectedPeriod)}.</div>`;
+          return;
+        }
+        panel.innerHTML = `
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="bg-slate-100 text-slate-700 font-bold uppercase text-[11px]">
+              <tr>
+                <th class="p-3 border-b">Trạm Khí tượng</th>
+                <th class="p-3 border-b">Ngày BC</th>
+                <th class="p-3 border-b">Biên chế</th>
+                <th class="p-3 border-b">Đo tự động</th>
+                <th class="p-3 border-b">Liên lạc &amp; Hành lang</th>
+                <th class="p-3 border-b">Ưu khuyết điểm &amp; Đề nghị</th>
+                <th class="p-3 border-b">Tệp &amp; Thao tác</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${rows
+                .map(
+                  (r) => `
+                <tr class="hover:bg-slate-50 align-top">
+                  <td class="p-3 font-extrabold text-slate-900 whitespace-nowrap">
+                    ${escapeHtml(r.stationName)}
+                    <span class="ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(r.fileExt || ".docx")}</span>
+                  </td>
+                  <td class="p-3 whitespace-nowrap text-slate-600">${escapeHtml(r.reportDate)}</td>
+                  <td class="p-3 whitespace-nowrap">${r.staffActual}/${r.staffTarget} người</td>
+                  <td class="p-3 max-w-xs ${r.hasAutoIssue ? "text-rose-700 font-semibold" : "text-slate-700"}">${escapeHtml(r.autoSensorStatus || "—")}</td>
+                  <td class="p-3 max-w-xs ${r.hasCorridorIssue ? "text-rose-700 font-semibold" : "text-slate-700"}">${escapeHtml(r.commsAndCorridor || "—")}</td>
+                  <td class="p-3 max-w-sm text-slate-700">
+                    <div>${escapeHtml(r.prosCons || "—")}</div>
+                    ${r.hasProposal ? `<div class="mt-1 text-amber-800 font-bold">Đề nghị: ${escapeHtml(r.proposal)}</div>` : ""}
+                  </td>
+                  <td class="p-3 whitespace-nowrap space-x-1">
+                    <span class="text-emerald-700 font-bold">${formatBytes(r.slimBytes)}</span>
+                    ${
+                      r.slimBase64
+                        ? `<button onclick="downloadSlimFileById('${r.id}')" class="px-2 py-1 rounded bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold cursor-pointer">Tải</button>`
+                        : ""
+                    }
+                    ${
+                      canDeleteRecord(r)
+                        ? `<button onclick="deleteRecordById('${r.id}')" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold cursor-pointer">Xóa</button>`
+                        : ""
+                    }
+                  </td>
+                </tr>`
+                )
+                .join("")}
+            </tbody>
+          </table>`;
+      } else if (currentSubTab === "BCT-3") {
+        const sourceList = bct3Records.length > 0 ? bct3Records : records.filter((r) => r.reportType === "BCT-3");
+        const rows = sourceList.filter(
+          (r) =>
+            !q ||
+            r.stationName.toLowerCase().includes(q) ||
+            (r.facilitySummary || "").toLowerCase().includes(q) ||
+            (r.facilityIssues || "").toLowerCase().includes(q) ||
+            (r.autoStationSummary || "").toLowerCase().includes(q)
+        );
+        if (rows.length === 0) {
+          panel.innerHTML = `<div class="p-6 text-center text-xs text-slate-500">Chưa có báo cáo Khí tượng Quý (BCT-3) nào. Hãy chọn kỳ <strong>Quý III/2026</strong> hoặc nộp file BCT-3 mới.</div>`;
+          return;
+        }
+        panel.innerHTML = `
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="bg-teal-950 text-white font-bold uppercase text-[11px]">
+              <tr>
+                <th class="p-3 border-b">Trạm &amp; Kỳ Quý</th>
+                <th class="p-3 border-b">Công trình</th>
+                <th class="p-3 border-b">TB Hoạt động &amp; Dự phòng</th>
+                <th class="p-3 border-b">Trạm tự động</th>
+                <th class="p-3 border-b">Đề nghị / HSKT</th>
+                <th class="p-3 border-b">Tệp &amp; Thao tác</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${rows
+                .map((r) => {
+                  const activeCnt = (r.equipmentList || []).filter((e) => e.statusGroup === "Đang hoạt động").length;
+                  const reserveCnt = (r.equipmentList || []).filter((e) => e.statusGroup === "Dự phòng").length;
+                  const autoCnt = (r.equipmentList || []).filter((e) => e.statusGroup === "Trạm tự động").length;
+                  const expiredCnt = (r.equipmentList || []).filter((e) => isExpiringSoon(e.expiry, r.period)).length;
+                  return `
+                <tr class="hover:bg-teal-50/30 align-top">
+                  <td class="p-3 whitespace-nowrap">
+                    <div class="font-extrabold text-slate-900">${escapeHtml(r.stationName)}</div>
+                    <div class="mt-1 flex items-center gap-1.5">
+                      <span class="px-2 py-0.5 rounded bg-teal-100 text-teal-900 font-bold text-[11px]">${escapeHtml(r.period)}</span>
+                      <span class="text-slate-500">${escapeHtml(r.reportDate)}</span>
+                      <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(r.fileExt || ".doc")}</span>
+                    </div>
+                  </td>
+                  <td class="p-3 max-w-xs">
+                    <div class="text-slate-700">${escapeHtml(r.facilitySummary || "—")}</div>
+                    ${
+                      r.hasFacilityIssue
+                        ? `<div class="mt-1.5 px-2 py-1 rounded bg-amber-100/80 text-amber-950 font-bold">Công trình xuống cấp: ${escapeHtml(r.facilityIssues)}</div>`
+                        : `<div class="mt-1 text-[11px] text-emerald-700 font-semibold">Công trình ổn định</div>`
+                    }
+                  </td>
+                  <td class="p-3 whitespace-nowrap">
+                    <div class="font-bold text-slate-800">Hoạt động: <span class="text-emerald-700">${activeCnt} TB</span></div>
+                    <div class="font-bold text-slate-800 mt-0.5">Dự phòng: <span class="text-sky-700">${reserveCnt} TB</span></div>
+                    ${
+                      expiredCnt > 0
+                        ? `<div class="mt-1 inline-block px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-extrabold">${expiredCnt} TB hết/sắp hết hạn KĐ</div>`
+                        : `<div class="mt-1 text-[11px] text-emerald-700 font-semibold">Còn hạn kiểm định</div>`
+                    }
+                  </td>
+                  <td class="p-3 max-w-xs">
+                    <div class="font-bold text-indigo-900 mb-0.5">${autoCnt > 0 ? `${autoCnt} đầu đo tự động` : "Trạm tự động"}</div>
+                    <div class="${r.hasAutoStationIssue ? "text-rose-700 font-bold" : "text-slate-700"}">${escapeHtml(r.autoStationSummary || "—")}</div>
+                  </td>
+                  <td class="p-3 max-w-xs text-slate-700">
+                    <div>${escapeHtml(r.prosCons || "—")}</div>
+                    ${r.hasProposal ? `<div class="mt-1 text-teal-900 font-bold">${escapeHtml(r.proposal)}</div>` : ""}
+                  </td>
+                  <td class="p-3 whitespace-nowrap space-x-1">
+                    <span class="text-emerald-700 font-bold">${formatBytes(r.slimBytes)}</span>
+                    ${
+                      r.slimBase64
+                        ? `<button onclick="downloadSlimFileById('${r.id}')" class="px-2 py-1 rounded bg-teal-100 hover:bg-teal-200 text-teal-900 font-bold cursor-pointer">Tải</button>`
+                        : ""
+                    }
+                    ${
+                      canDeleteRecord(r)
+                        ? `<button onclick="deleteRecordById('${r.id}')" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold cursor-pointer">Xóa</button>`
+                        : ""
+                    }
+                  </td>
+                </tr>`;
+                })
+                .join("")}
+            </tbody>
+          </table>`;
+      } else if (currentSubTab === "TV1") {
+        const rows = hydRecords.filter(
+          (r) =>
+            !q ||
+            r.stationName.toLowerCase().includes(q) ||
+            (r.waterLevelSummary || "").toLowerCase().includes(q) ||
+            (r.interruptionNotes || "").toLowerCase().includes(q)
+        );
+        if (rows.length === 0) {
+          panel.innerHTML = `<div class="p-6 text-center text-xs text-slate-500">Không có dữ liệu Thủy văn TV1 trong kỳ ${escapeHtml(selectedPeriod)}.</div>`;
+          return;
+        }
+        panel.innerHTML = `
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="bg-slate-100 text-slate-700 font-bold uppercase text-[11px]">
+              <tr>
+                <th class="p-3 border-b">Trạm Thủy văn</th>
+                <th class="p-3 border-b">Ngày BC</th>
+                <th class="p-3 border-b">Nhân lực</th>
+                <th class="p-3 border-b">Mực nước &amp; Lưu lượng Q</th>
+                <th class="p-3 border-b">Mưa tháng &amp; Nhiệt độ</th>
+                <th class="p-3 border-b">Gián đoạn &amp; Kiến nghị</th>
+                <th class="p-3 border-b">Tệp &amp; Thao tác</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${rows
+                .map(
+                  (r) => `
+                <tr class="hover:bg-slate-50 align-top">
+                  <td class="p-3 font-extrabold text-slate-900 whitespace-nowrap">
+                    ${escapeHtml(r.stationName)}
+                    <span class="ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(r.fileExt || ".docx")}</span>
+                  </td>
+                  <td class="p-3 whitespace-nowrap text-slate-600">${escapeHtml(r.reportDate)}</td>
+                  <td class="p-3 whitespace-nowrap ${r.staffActual !== r.staffTarget ? "text-amber-700 font-bold" : ""}">
+                    ${r.staffActual}/${r.staffTarget} người
+                  </td>
+                  <td class="p-3 max-w-xs text-slate-700">
+                    <div>${escapeHtml(r.waterLevelSummary || "—")}</div>
+                    <div class="text-slate-500 mt-0.5">${escapeHtml(r.dischargeSummary || "")}</div>
+                  </td>
+                  <td class="p-3 max-w-xs text-slate-700">
+                    <div>${escapeHtml(r.rainfallSummary || "—")}</div>
+                    <div class="text-slate-500 mt-0.5">${escapeHtml(r.waterTempSummary || "")}</div>
+                  </td>
+                  <td class="p-3 max-w-xs">
+                    <div class="${r.hasInterruption ? "text-rose-700 font-semibold" : "text-slate-700"}">${escapeHtml(r.interruptionNotes || "—")}</div>
+                    ${r.hasProposal ? `<div class="mt-1 text-sky-800 font-bold">Kiến nghị: ${escapeHtml(r.proposal)}</div>` : ""}
+                  </td>
+                  <td class="p-3 whitespace-nowrap space-x-1">
+                    <span class="text-emerald-700 font-bold">${formatBytes(r.slimBytes)}</span>
+                    ${
+                      r.slimBase64
+                        ? `<button onclick="downloadSlimFileById('${r.id}')" class="px-2 py-1 rounded bg-indigo-100 hover:bg-indigo-200 text-indigo-900 font-bold cursor-pointer">Tải</button>`
+                        : ""
+                    }
+                    ${
+                      canDeleteRecord(r)
+                        ? `<button onclick="deleteRecordById('${r.id}')" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold cursor-pointer">Xóa</button>`
+                        : ""
+                    }
+                  </td>
+                </tr>`
+                )
+                .join("")}
+            </tbody>
+          </table>`;
+      } else if (currentSubTab === "equip") {
+        const equipRows = [];
+        for (const r of periodRecords) {
+          for (const eq of r.equipmentList || []) {
+            if (
+              !q ||
+              r.stationName.toLowerCase().includes(q) ||
+              (eq.name || "").toLowerCase().includes(q) ||
+              (eq.model || "").toLowerCase().includes(q) ||
+              (eq.statusGroup || "").toLowerCase().includes(q)
+            ) {
+              equipRows.push({ type: r.reportType, period: r.period, station: r.stationName, ...eq });
+            }
+          }
+        }
+        if (equipRows.length === 0) {
+          panel.innerHTML = `<div class="p-6 text-center text-xs text-slate-500">Không có danh mục thiết bị nào trong kỳ ${escapeHtml(selectedPeriod)}.</div>`;
+          return;
+        }
+        panel.innerHTML = `
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="bg-slate-100 text-slate-700 font-bold uppercase text-[11px]">
+              <tr>
+                <th class="p-3 border-b">Mẫu</th>
+                <th class="p-3 border-b">Trạm</th>
+                <th class="p-3 border-b">Nhóm trạng thái</th>
+                <th class="p-3 border-b">Tên thiết bị / dụng cụ</th>
+                <th class="p-3 border-b">Kiểu / Ký hiệu</th>
+                <th class="p-3 border-b">Số máy</th>
+                <th class="p-3 border-b">Nước SX</th>
+                <th class="p-3 border-b">Hạn KĐ / SD</th>
+                <th class="p-3 border-b">Chất lượng</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${equipRows
+                .map((eq) => {
+                  const bad = /kém|hỏng|cần sửa/i.test(eq.quality || "");
+                  const exp = isExpiringSoon(eq.expiry, eq.period);
+                  const groupBadge =
+                    eq.statusGroup === "Dự phòng"
+                      ? "bg-sky-100 text-sky-900"
+                      : eq.statusGroup === "Trạm tự động"
+                      ? "bg-indigo-100 text-indigo-900"
+                      : "bg-slate-100 text-slate-700";
+                  return `
+                  <tr class="${bad || exp ? "bg-rose-50/70" : "hover:bg-slate-50"}">
+                    <td class="p-3 font-bold">${escapeHtml(eq.type)}</td>
+                    <td class="p-3 font-semibold text-slate-900">${escapeHtml(eq.station)}</td>
+                    <td class="p-3">
+                      <span class="px-2 py-0.5 rounded text-[11px] font-bold ${groupBadge}">${escapeHtml(eq.statusGroup || "Đang hoạt động")}</span>
+                    </td>
+                    <td class="p-3 font-semibold">${escapeHtml(eq.name)}</td>
+                    <td class="p-3">${escapeHtml(eq.model || "—")}</td>
+                    <td class="p-3">${escapeHtml(eq.serial || "—")}</td>
+                    <td class="p-3">${escapeHtml(eq.country || "—")}</td>
+                    <td class="p-3 ${exp ? "text-rose-700 font-extrabold" : ""}">${escapeHtml(eq.expiry || "—")}</td>
+                    <td class="p-3">
+                      <span class="px-2 py-0.5 rounded font-bold ${
+                        bad ? "bg-rose-200 text-rose-900" : "bg-emerald-100 text-emerald-800"
+                      }">${escapeHtml(eq.quality || "Tốt")}</span>
+                    </td>
+                  </tr>`;
+                })
+                .join("")}
+            </tbody>
+          </table>`;
+      } else if (currentSubTab === "staff") {
+        const staffRows = [];
+        for (const r of periodRecords) {
+          for (const st of r.staffList || []) {
+            if (!q || r.stationName.toLowerCase().includes(q) || (st.name || "").toLowerCase().includes(q)) {
+              staffRows.push({ type: r.reportType, station: r.stationName, ...st });
+            }
+          }
+        }
+        panel.innerHTML = `
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="bg-slate-100 text-slate-700 font-bold uppercase text-[11px]">
+              <tr>
+                <th class="p-3 border-b">Mẫu</th>
+                <th class="p-3 border-b">Trạm</th>
+                <th class="p-3 border-b">Họ và tên</th>
+                <th class="p-3 border-b">Chức vụ</th>
+                <th class="p-3 border-b">Trình độ</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${staffRows
+                .map(
+                  (s) => `
+                <tr class="hover:bg-slate-50">
+                  <td class="p-3 font-bold">${escapeHtml(s.type)}</td>
+                  <td class="p-3 font-semibold text-slate-900">${escapeHtml(s.station)}</td>
+                  <td class="p-3 font-bold text-slate-800">${escapeHtml(s.name)}</td>
+                  <td class="p-3">${escapeHtml(s.role)}</td>
+                  <td class="p-3">${escapeHtml(s.level)}</td>
+                </tr>`
+                )
+                .join("")}
+            </tbody>
+          </table>`;
+      }
+    }
+
+    function switchMainTab(tab) {
+      currentMainTab = tab;
+      const tabPortal = document.getElementById("tabPortal");
+      const tabDashboard = document.getElementById("tabDashboard");
+      const viewPortal = document.getElementById("viewPortal");
+      const viewDashboard = document.getElementById("viewDashboard");
+
+      if (tab === "portal") {
+        tabPortal.className = "tab-active-white inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer";
+        tabDashboard.className = "tab-inactive-dark inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer";
+        viewPortal.classList.remove("hidden");
+        viewDashboard.classList.add("hidden");
+      } else {
+        tabDashboard.className = "tab-active-white inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer";
+        tabPortal.className = "tab-inactive-dark inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer";
+        viewDashboard.classList.remove("hidden");
+        viewPortal.classList.add("hidden");
+      }
+    }
+
+    function switchSubTab(sub) {
+      currentSubTab = sub;
+      const btns = {
+        "BCT-2": document.getElementById("subTabBCT2"),
+        "BCT-3": document.getElementById("subTabBCT3"),
+        "TV1": document.getElementById("subTabTV1"),
+        "equip": document.getElementById("subTabEquip"),
+        "staff": document.getElementById("subTabStaff")
+      };
+      Object.entries(btns).forEach(([key, el]) => {
+        if (key === sub) {
+          const activeColor = key === "BCT-3" ? "bg-teal-800" : "bg-sky-800";
+          el.className = `px-3.5 py-2 rounded-xl text-xs font-extrabold ${activeColor} text-white shadow-sm transition cursor-pointer`;
+        } else {
+          el.className = "px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition cursor-pointer";
+        }
+      });
+      renderAll();
+    }
+
+    document.getElementById("btnOpenLogin").addEventListener("click", openLoginModal);
+    document.getElementById("btnLogout").addEventListener("click", logoutUser);
+    document.getElementById("btnManagePasswords").addEventListener("click", openPasswordModal);
+
+    document.getElementById("tabPortal").addEventListener("click", () => switchMainTab("portal"));
+    document.getElementById("tabDashboard").addEventListener("click", () => switchMainTab("dashboard"));
+
+    document.getElementById("subTabBCT2").addEventListener("click", () => switchSubTab("BCT-2"));
+    document.getElementById("subTabBCT3").addEventListener("click", () => switchSubTab("BCT-3"));
+    document.getElementById("subTabTV1").addEventListener("click", () => switchSubTab("TV1"));
+    document.getElementById("subTabEquip").addEventListener("click", () => switchSubTab("equip"));
+    document.getElementById("subTabStaff").addEventListener("click", () => switchSubTab("staff"));
+
+    document.getElementById("periodSelector").addEventListener("change", (e) => {
+      selectedPeriod = e.target.value;
+      document.getElementById("inputUploadPeriod").value = selectedPeriod;
+      if (isQuarterlyPeriod(selectedPeriod)) {
+        if (currentSubTab === "BCT-2" || currentSubTab === "TV1") {
+          switchSubTab("BCT-3");
+          return;
+        }
+      } else {
+        if (currentSubTab === "BCT-3") {
+          switchSubTab("BCT-2");
+          return;
+        }
+      }
+      renderAll();
+    });
+
+    document.getElementById("searchBox").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById("btnTypeBCT2").addEventListener("click", () => {
+      if (currentUser && currentUser.role === "station" && currentUser.domain !== "KT") return;
+      uploadType = "BCT-2";
+      updateTypeButtonsUI();
+      if (!currentUser || currentUser.role === "admin") populateStationDropdown();
+      if (isQuarterlyPeriod(document.getElementById("inputUploadPeriod").value)) {
+        document.getElementById("inputUploadPeriod").value = "12/2026";
+      }
+    });
+
+    document.getElementById("btnTypeBCT3").addEventListener("click", () => {
+      if (currentUser && currentUser.role === "station" && currentUser.domain !== "KT") return;
+      uploadType = "BCT-3";
+      updateTypeButtonsUI();
+      if (!currentUser || currentUser.role === "admin") populateStationDropdown();
+      if (!isQuarterlyPeriod(document.getElementById("inputUploadPeriod").value)) {
+        document.getElementById("inputUploadPeriod").value = "Quý IV/2026";
+      }
+    });
+
+    document.getElementById("btnTypeTV1").addEventListener("click", () => {
+      if (currentUser && currentUser.role === "station" && currentUser.domain !== "TV") return;
+      uploadType = "TV1";
+      updateTypeButtonsUI();
+      if (!currentUser || currentUser.role === "admin") populateStationDropdown();
+      if (isQuarterlyPeriod(document.getElementById("inputUploadPeriod").value)) {
+        document.getElementById("inputUploadPeriod").value = "12/2026";
+      }
+    });
+
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("fileInput");
+    dropzone.addEventListener("click", () => {
+      if (!currentUser) return openLoginModal();
+      fileInput.click();
+    });
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("border-sky-600", "bg-sky-100/60");
+    });
+    dropzone.addEventListener("dragleave", () => {
+      dropzone.classList.remove("border-sky-600", "bg-sky-100/60");
+    });
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("border-sky-600", "bg-sky-100/60");
+      if (!currentUser) return openLoginModal();
+      if (e.dataTransfer?.files?.[0]) handleWordFile(e.dataTransfer.files[0]);
+    });
+    fileInput.addEventListener("change", (e) => {
+      if (e.target.files?.[0]) {
+        handleWordFile(e.target.files[0]);
+        e.target.value = "";
+      }
+    });
+
+    async function handleWordFile(file) {
+      if (!currentUser) return openLoginModal();
+      const banner = document.getElementById("uploadStatusBanner");
+      const lower = file.name.toLowerCase();
+      if (!lower.endsWith(".docx") && !lower.endsWith(".doc")) {
+        banner.className = "rounded-xl px-4 py-3 text-xs font-semibold bg-rose-50 border border-rose-200 text-rose-800";
+        banner.textContent = "Vui lòng chọn đúng file Word định dạng .docx hoặc .doc.";
+        banner.classList.remove("hidden");
+        return;
+      }
+
+      banner.className = "rounded-xl px-4 py-3 text-xs font-semibold bg-sky-50 border border-sky-200 text-sky-800";
+      banner.textContent = `Đang đọc file ${file.name}, giảm dung lượng và bóc tách nội dung...`;
+      banner.classList.remove("hidden");
+
+      try {
+        const chosenStation =
+          currentUser.role === "station"
+            ? currentUser.name
+            : document.getElementById("selectStation").value;
+        const chosenType = uploadType;
+        const chosenPeriod = cleanText(document.getElementById("inputUploadPeriod").value) || selectedPeriod;
+
+        const slim = await parseAndSlimWordFile(file, chosenType, chosenStation, chosenPeriod);
+        pendingPreviewRecord = slim;
+
+        banner.className = "rounded-xl px-4 py-3 text-xs font-semibold bg-emerald-50 border border-emerald-200 text-emerald-800";
+        banner.textContent = `Hoàn tất tối ưu dung lượng (${slim.fileExt}): ${formatBytes(slim.originalBytes)} → ${formatBytes(slim.slimBytes)}.`;
+
+        document.getElementById("prevBadgeType").textContent = `${slim.reportType} (${slim.fileExt})`;
+        document.getElementById("prevTitle").textContent = `${slim.stationName} — Kỳ ${slim.period}`;
+        document.getElementById("prevCompressionBadge").textContent =
+          `Giảm ${formatBytes(slim.originalBytes)} → ${formatBytes(slim.slimBytes)}`;
+        document.getElementById("btnDownloadSlimLabel").textContent =
+          `Tải thử file đã nén (${formatBytes(slim.slimBytes)})`;
+
+        if (slim.reportType === "BCT-3") {
+          const actN = (slim.equipmentList || []).filter((e) => e.statusGroup === "Đang hoạt động").length;
+          const resN = (slim.equipmentList || []).filter((e) => e.statusGroup === "Dự phòng").length;
+          const autoN = (slim.equipmentList || []).filter((e) => e.statusGroup === "Trạm tự động").length;
+          document.getElementById("prevDetailsGrid").innerHTML = `
+            <div><span class="text-slate-500 font-semibold">TB Hoạt động / Dự phòng:</span> <strong>${actN} hoạt động / ${resN} dự phòng</strong></div>
+            <div><span class="text-slate-500 font-semibold">Trạm tự động:</span> <strong>${autoN} đầu đo</strong> — ${escapeHtml(slim.autoStationSummary || "")}</div>
+            <div class="sm:col-span-2"><span class="text-slate-500 font-semibold">Công trình:</span> ${escapeHtml(slim.facilityIssues ? `Lưu ý xuống cấp: ${slim.facilityIssues}` : slim.facilitySummary)}</div>
+          `;
+        } else {
+          let summaryText = slim.reportType === "BCT-2"
+            ? (slim.autoSensorStatus || slim.observationStatus)
+            : (slim.waterLevelSummary || slim.rainfallSummary);
+          document.getElementById("prevDetailsGrid").innerHTML = `
+            <div><span class="text-slate-500 font-semibold">Biên chế / Nhân lực:</span> <strong>${slim.staffActual} cán bộ</strong></div>
+            <div><span class="text-slate-500 font-semibold">Thiết bị bóc tách:</span> <strong>${slim.equipmentList.length} danh mục</strong></div>
+            <div class="sm:col-span-2"><span class="text-slate-500 font-semibold">Tóm tắt chính:</span> ${escapeHtml(summaryText)}</div>
+          `;
+        }
+
+        document.getElementById("previewBox").classList.remove("hidden");
+      } catch (err) {
+        banner.className = "rounded-xl px-4 py-3 text-xs font-semibold bg-rose-50 border border-rose-200 text-rose-800";
+        banner.textContent = `Lỗi đọc file Word: ${err?.message || "Không xác định"}`;
+      }
+    }
+
+    document.getElementById("btnDownloadSlimPreview").addEventListener("click", () => {
+      if (pendingPreviewRecord) downloadSlimFileById(pendingPreviewRecord.id);
+    });
+
+    document.getElementById("btnCancelPreview").addEventListener("click", () => {
+      pendingPreviewRecord = null;
+      document.getElementById("previewBox").classList.add("hidden");
+    });
+
+    document.getElementById("btnConfirmSubmit").addEventListener("click", () => {
+      if (!pendingPreviewRecord || !currentUser) return;
+      if (currentUser.role === "station" && pendingPreviewRecord.stationName !== currentUser.name) {
+        alert("Bạn chỉ được phép nộp báo cáo cho đúng trạm của mình.");
+        return;
+      }
+      records = [
+        pendingPreviewRecord,
+        ...records.filter(
+          (r) =>
+            !(
+              r.stationName === pendingPreviewRecord.stationName &&
+              r.period === pendingPreviewRecord.period &&
+              r.reportType === pendingPreviewRecord.reportType
+            )
+        )
+      ];
+      selectedPeriod = pendingPreviewRecord.period;
+      const periodSel = document.getElementById("periodSelector");
+      if (![...periodSel.options].some((o) => o.value === selectedPeriod)) {
+        const opt = document.createElement("option");
+        opt.value = selectedPeriod;
+        opt.textContent = selectedPeriod;
+        opt.className = "bg-slate-900 text-white";
+        periodSel.appendChild(opt);
+      }
+      periodSel.value = selectedPeriod;
+      saveToLocalStorage();
+      const submittedType = pendingPreviewRecord.reportType;
+      pendingPreviewRecord = null;
+      document.getElementById("previewBox").classList.add("hidden");
+      switchSubTab(submittedType);
+      switchMainTab("dashboard");
+    });
+
+    document.getElementById("btnSimulate").addEventListener("click", () => {
+      if (!currentUser || currentUser.role !== "admin") return;
+      const isQ = isQuarterlyPeriod(selectedPeriod);
+      const periodRecords = records.filter((r) => r.period === selectedPeriod);
+      const submittedKeys = new Set(periodRecords.map((r) => `${r.reportType}|${r.stationName}`));
+
+      if (isQ) {
+        const pendingQ = METEOROLOGY_STATIONS.filter((s) => !submittedKeys.has(`BCT-3|${s}`));
+        if (pendingQ.length === 0) {
+          alert(`Tất cả 8 trạm Khí tượng đã nộp đủ BCT-3 cho ${selectedPeriod}!`);
+          return;
+        }
+        const st = pendingQ[0];
+        records.unshift({
+          id: `sim-bct3-${Date.now()}`,
+          reportType: "BCT-3",
+          stationName: st,
+          period: selectedPeriod,
+          reportDate: formatDateDDMMYYYY(),
+          fileExt: ".doc",
+          staffTarget: 4,
+          staffActual: 4,
+          staffList: [{ tt: "1", name: "Trưởng trạm KT", role: "Trưởng trạm", level: "Đại học" }],
+          facilitySummary: "Vườn QT 16x20m (Tốt); Lều 02 cái 4 mái (Tốt); Nhà làm việc, nhà công vụ, cột gió (Tốt).",
+          facilityIssues: "",
+          hasFacilityIssue: false,
+          autoStationSummary: "Đầu đo gió, nhiệt, ẩm, mưa, áp tự động hoạt động tốt, truyền số liệu đều.",
+          autoStationIssues: "",
+          hasAutoStationIssue: false,
+          commsAndCorridor: "Hành lang an toàn kỹ thuật: Không vi phạm.",
+          hasCorridorIssue: false,
+          equipmentList: [
+            { name: "Nhiệt kế khô", model: "WQG-11", serial: "10293", country: "Trung Quốc", expiry: "06/2027", quality: "Tốt", statusGroup: "Đang hoạt động" },
+            { name: "Nhiệt kế khô dự phòng", model: "WQG-11", serial: "10299", country: "Trung Quốc", expiry: "06/2027", quality: "Tốt", statusGroup: "Dự phòng" },
+            { name: "Trạm KT tự động - Đầu đo mưa", model: "Chao lật", serial: "88012", country: "Đức", expiry: "—", quality: "Tốt", statusGroup: "Trạm tự động" }
+          ],
+          prosCons: "Thực hiện đúng quy trình, quy phạm. HSKT cập nhật đầy đủ.",
+          proposal: "Không",
+          hasProposal: false,
+          originalBytes: 165000,
+          slimBytes: 34100,
+          mediaCount: 1,
+          slimBase64: "",
+          slimFileName: `BCT-3_${st}_${selectedPeriod}_gon.doc`
+        });
+        saveToLocalStorage();
+        switchSubTab("BCT-3");
+        return;
+      }
+
+      const pendingMet = METEOROLOGY_STATIONS.filter((s) => !submittedKeys.has(`BCT-2|${s}`));
+      const pendingHyd = HYDROLOGY_STATIONS.filter((s) => !submittedKeys.has(`TV1|${s}`));
+
+      if (pendingMet.length === 0 && pendingHyd.length === 0) {
+        alert(`Tất cả 24 trạm đã nộp đủ báo cáo cho kỳ ${selectedPeriod}!`);
+        return;
+      }
+
+      const pickMet = pendingMet.length > 0 && (pendingHyd.length === 0 || Math.random() < 0.45);
+      if (pickMet) {
+        const st = pendingMet[0];
+        records.unshift({
+          id: `sim-bct2-${Date.now()}`,
+          reportType: "BCT-2",
+          stationName: st,
+          period: selectedPeriod,
+          reportDate: formatDateDDMMYYYY(),
+          fileExt: ".docx",
+          staffTarget: 4,
+          staffActual: 4,
+          staffList: [{ tt: "1", name: "Trưởng trạm KT", role: "Trưởng trạm", level: "Đại học" }],
+          observationStatus: "Quan trắc đầy đủ các ốp chính, điện báo đúng quy định. Sai phạm: Không.",
+          hasViolation: false,
+          autoSensorStatus: "Cảm biến mưa, gió, nhiệt, ẩm hoạt động tốt.",
+          hasAutoIssue: false,
+          commsAndCorridor: "Liên lạc thông suốt; Hành lang kỹ thuật đảm bảo.",
+          hasCorridorIssue: false,
+          disasterNotes: "Không có",
+          hasDisaster: false,
+          prosCons: "Ưu điểm: Hoàn thành tốt nhiệm vụ tháng.",
+          proposal: "Không",
+          hasProposal: false,
+          equipmentList: [],
+          originalBytes: 210000,
+          slimBytes: 32800,
+          mediaCount: 1,
+          slimBase64: "",
+          slimFileName: `${st}_gon.docx`
+        });
+      } else {
+        const st = pendingHyd[0];
+        records.unshift({
+          id: `sim-tv1-${Date.now()}`,
+          reportType: "TV1",
+          stationName: st,
+          period: selectedPeriod,
+          reportDate: formatDateDDMMYYYY(),
+          fileExt: ".doc",
+          staffTarget: 4,
+          staffActual: 4,
+          staffList: [{ tt: "1", name: "Trưởng trạm TV", role: "Trưởng trạm", level: "Đại học" }],
+          waterLevelSummary: "HMax thực đo: 412 cm (ngày 14); HMin thực đo: 185 cm (ngày 27)",
+          dischargeSummary: "02 lần đo Q (phương pháp 5 điểm)",
+          rainfallSummary: "Tổng lượng mưa tháng: 9,4 mm | Số ngày mưa: 04",
+          waterTempSummary: "TnMax: 27,1°C | TnMin: 20,8°C",
+          interruptionNotes: "Không có yếu tố nào bị gián đoạn.",
+          hasInterruption: false,
+          qualityRating: "Tốt",
+          proposal: "Không",
+          hasProposal: false,
+          equipmentList: [],
+          originalBytes: 2650000,
+          slimBytes: 41200,
+          mediaCount: 0,
+          slimBase64: "",
+          slimFileName: `${st}_gon.doc`
+        });
+      }
+      saveToLocalStorage();
+      renderAll();
+    });
+
+    document.getElementById("btnResetDemo").addEventListener("click", () => {
+      if (!currentUser || currentUser.role !== "admin") return;
+      records = JSON.parse(JSON.stringify(INITIAL_RECORDS));
+      selectedPeriod = "12/2026";
+      document.getElementById("periodSelector").value = "12/2026";
+      saveToLocalStorage();
+      switchSubTab("BCT-2");
+    });
+
+    document.getElementById("btnClearDemo").addEventListener("click", () => {
+      if (!currentUser || currentUser.role !== "admin") return;
+      if (confirm("Xóa toàn bộ dữ liệu báo cáo hiện có?")) {
+        records = [];
+        saveToLocalStorage();
+        renderAll();
+      }
+    });
+
+    document.getElementById("btnExportBCT2").addEventListener("click", () => {
+      const list = records.filter((r) => r.period === selectedPeriod && r.reportType === "BCT-2");
+      exportCsvUtf8Bom(
+        `TongHop_BCT2_${selectedPeriod.replace("/", "-")}.csv`,
+        ["Kỳ", "Ngày BC", "Trạm Khí tượng", "Định dạng", "Biên chế", "Quan trắc", "Đo tự động", "Liên lạc & Hành lang", "Đề nghị", "Dung lượng gọn (Bytes)"],
+        list.map((r) => [
+          r.period, r.reportDate, r.stationName, r.fileExt || ".docx", `${r.staffActual}/${r.staffTarget}`,
+          r.observationStatus, r.autoSensorStatus, r.commsAndCorridor, r.proposal, r.slimBytes
+        ])
+      );
+    });
+
+    document.getElementById("btnExportBCT3").addEventListener("click", () => {
+      const list = records.filter((r) => r.reportType === "BCT-3" && (r.period === selectedPeriod || !isQuarterlyPeriod(selectedPeriod)));
+      exportCsvUtf8Bom(
+        `TongHop_BCT3_Quy_${selectedPeriod.replace(/[\/\s]/g, "-")}.csv`,
+        ["Kỳ Quý", "Ngày BC", "Trạm Khí tượng", "Công trình", "Công trình xuống cấp", "TB Hoạt động", "TB Dự phòng", "Trạm tự động", "Đề nghị", "Dung lượng gọn (Bytes)"],
+        list.map((r) => {
+          const act = (r.equipmentList || []).filter((e) => e.statusGroup === "Đang hoạt động").length;
+          const res = (r.equipmentList || []).filter((e) => e.statusGroup === "Dự phòng").length;
+          return [
+            r.period, r.reportDate, r.stationName,
+            r.facilitySummary, r.facilityIssues || "Không", act, res, r.autoStationSummary || "", r.proposal, r.slimBytes
+          ];
+        })
+      );
+    });
+
+    document.getElementById("btnExportTV1").addEventListener("click", () => {
+      const list = records.filter((r) => r.period === selectedPeriod && r.reportType === "TV1");
+      exportCsvUtf8Bom(
+        `TongHop_TV1_${selectedPeriod.replace("/", "-")}.csv`,
+        ["Kỳ", "Ngày BC", "Trạm Thủy văn", "Định dạng", "Nhân lực", "Mực nước", "Lưu lượng Q", "Mưa tháng", "Nhiệt độ nước", "Gián đoạn", "Kiến nghị", "Dung lượng gọn (Bytes)"],
+        list.map((r) => [
+          r.period, r.reportDate, r.stationName, r.fileExt || ".docx", `${r.staffActual}/${r.staffTarget}`,
+          r.waterLevelSummary, r.dischargeSummary, r.rainfallSummary, r.waterTempSummary, r.interruptionNotes, r.proposal, r.slimBytes
+        ])
+      );
+    });
+
+    populateStationDropdown();
+    applyAuthPermissions();
+    renderAll();
+  </script>
+</body>
+</html>
